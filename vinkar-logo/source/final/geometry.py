@@ -87,13 +87,21 @@ def trace(f,t0,t1,n):
     for i in range(n+1):
         t=t0+i*h; p,d=g(t),v(t)*h/3; out+=([] if i==0 else [tuple(p-d)])+[tuple(p)]+([] if i==n else [tuple(p+d)])
     return out
-def bridge(p0,d0,k0,p1,d1,k1,a,b,n=12):
-    """connects two curves without any visible joint: same direction and same curvature at both ends. a, b = pull at the ends"""
-    p0,p1=np.array(p0,float),np.array(p1,float); d0,d1=[np.array(d,float)/math.hypot(*d) for d in(d0,d1)]; N=lambda d:np.array([-d[1],d[0]])
-    V0,V1,A0,A1=d0*a,d1*b,N(d0)*k0*a*a,N(d1)*k1*b*b
-    f=lambda t:(p0*(1-10*t**3+15*t**4-6*t**5)+V0*(t-6*t**3+8*t**4-3*t**5)+A0/2*(t*t-3*t**3+3*t**4-t**5)
-                +A1/2*(t**3-2*t**4+t**5)+V1*(-4*t**3+7*t**4-3*t**5)+p1*(10*t**3-15*t**4+6*t**5))
-    return trace(f,0,1,n)
+def bridge(p0,d0,k0,p1,d1,k1,n=12):
+    """connects two curves without any visible joint: same direction and same curvature at both ends. Of all such curves it
+    takes the calmest one, whose bend changes the least on the way."""
+    p0,p1=np.array(p0,float),np.array(p1,float); d0,d1=[np.array(d,float)/math.hypot(*d) for d in(d0,d1)]; N=lambda d:np.array([-d[1],d[0]]); D=math.dist(p0,p1)
+    base=lambda t:(1-10*t**3+15*t**4-6*t**5,t-6*t**3+8*t**4-3*t**5,(t*t-3*t**3+3*t**4-t**5)/2,(t**3-2*t**4+t**5)/2,-4*t**3+7*t**4-3*t**5,10*t**3-15*t**4+6*t**5)
+    q=lambda B,a,b:p0*B[0]+d0*a*B[1]+N(d0)*k0*a*a*B[2]+N(d1)*k1*b*b*B[3]+d1*b*B[4]+p1*B[5]
+    B=base(np.linspace(0,1,161)[:,None])
+    def rough(a,b):
+        v=np.gradient(q(B,a,b),axis=0); s=np.hypot(*v.T); k=np.gradient(np.unwrap(np.arctan2(v[:,1],v[:,0])))/s; k,s=k[2:-2],s[2:-2]
+        flip=np.sum(np.minimum(k*np.sign(k0+k1),0)**2*s)*D*4e3                       # never bend the other way
+        return np.sum((np.gradient(k)/s)**2*s)*D**3+flip
+    g=np.arange(.35,2.61,.15)*D; a,b=min(((x,y) for x in g for y in g),key=lambda z:rough(*z)); h=.075*D
+    while h>.004*D:
+        z=min(((a+i*h,b+j*h) for i in(-1,0,1) for j in(-1,0,1) if min(a+i*h,b+j*h)>.2*D),key=lambda z:rough(*z)); h,a,b=(h/2,a,b) if z==(a,b) else (h,*z)
+    return trace(lambda t:q(base(t),a,b),0,1,n)
 def widths(knots):
     """monotone (no overshoot) curve through (t,width) knots"""
     x=np.array([k[0] for k in knots],float); y=np.array([k[1] for k in knots],float)

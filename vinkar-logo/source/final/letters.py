@@ -90,20 +90,33 @@ def yarnball(cx,cy,r,wind=WIND,gap=3.7,rim=.075,least=.036):
     put=lambda g:move(affinity.scale(g,r,r,origin=(0,0)),cx,cy); return put(circle(0,0,1.0)),put(cuts)
 
 # ---------- small caption, drawn with the same round thread
-def caption(s,x,y,xh=96,w=20,track=44):
+# white taken away next to round and slanted sides, as a share of the letter height: (left side, right side)
+SIDE=dict(a=(.09,0),c=(.09,.12),d=(.09,0),e=(.09,.10),o=(.09,.09),r=(0,.14),t=(.05,.12),v=(.13,.13),w=(.12,.12))
+def caption(s,x,y,xh=96,w=20,track=44,space=.58):
     """monoline round letters; xh = height of small letters, w = thread thickness. Returns shape and right edge"""
-    r=(xh-w)/2; out=[]; X=x+w/2
+    r=(xh-w)/2; out=[]; X=x+w/2; lo=y+w/2; hi=y+xh-w/2; m=y+xh/2; asc=y+xh*1.52
     def arc(cx,cy,rx,ry,a,b): return [(cx+rx*math.cos(math.radians(t)),cy+ry*math.sin(math.radians(t))) for t in np.linspace(a,b,max(8,int(abs(b-a)/3)))]
-    for ch in s:
-        c=X+r; m=y+w/2+r; lo=y+w/2; hi=y+xh-w/2; asc=y+xh*1.52
+    arch=lambda X,k:[(X,hi-k)]+arc(X+k,hi-k,k,k,180,0)+[(X+2*k,lo)]
+    for i,ch in enumerate(s):
+        c=X+r; dot=[]
         if ch=='c': g=[arc(c,m,r,r,48,312)]; adv=2*r*.93
         elif ch=='o': g=[arc(c,m,r,r,0,360)]; adv=2*r
-        elif ch=='e': g=[[(c-r,m),(c+r,m)]+arc(c,m,r,r,0,312)[1:]]; adv=2*r
+        elif ch=='a': g=[arc(c,m,r,r,0,360),[(c+r,hi),(c+r,lo)]]; adv=2*r
+        elif ch=='d': g=[arc(c,m,r,r,0,360),[(c+r,asc),(c+r,lo)]]; adv=2*r
+        elif ch=='e': z=.02*xh; q=math.degrees(math.asin(z/r)); g=[[(c-r*math.cos(math.radians(q)),m-z)]+arc(c,m,r,r,-q,301)]; adv=2*r      # bar a little low, for an open eye
         elif ch=='r': g=[[(X,lo),(X,hi)],[(X,m)]+arc(X+r*.92,m,r*.92,r,180,72)]; adv=r*1.2
-        elif ch=='h': k=r*.92; g=[[(X,lo),(X,asc)],[(X,m)]+arc(X+k,hi-k,k,k,180,0)+[(X+2*k,lo)]]; adv=2*k
+        elif ch=='h': k=r*.92; g=[[(X,lo),(X,asc)],arch(X,k)]; adv=2*k
+        elif ch=='n': k=r*.92; g=[[(X,lo),(X,hi)],arch(X,k)]; adv=2*k
+        elif ch=='m': k=r*.80; g=[[(X,lo),(X,hi)],arch(X,k),arch(X+2*k,k)]; adv=4*k
         elif ch=='t': k=r*.62; g=[[(X+k,y+xh*1.34),(X+k,lo+k)]+arc(X+2*k,lo+k,k,k,180,285),[(X,hi),(X+2.1*k,hi)]]; adv=2.2*k
-        else: adv=xh*.5; g=[]
-        out+=[LineString(q).buffer(w/2,quad_segs=24) for q in g]; X+=adv+w+track
+        elif ch=='l': g=[[(X,lo),(X,asc)]]; adv=0
+        elif ch=='i': g=[[(X,lo),(X,hi)]]; dot=[circle(X,y+xh*1.37,w*.64)]; adv=0
+        elif ch=='v': k=r*.94; g=[[(X,hi),(X+k,lo),(X+2*k,hi)]]; adv=2*k
+        elif ch=='w': k=r*.74; g=[[(X,hi),(X+k,lo),(X+2*k,hi),(X+3*k,lo),(X+4*k,hi)]]; adv=4*k
+        else: g=[]; adv=xh*space-w-track                       # word space
+        one=unary_union([LineString(q).buffer(w/2,quad_segs=24) for q in g]+dot); n=dict(e=2,v=3,w=3).get(ch,8)/20*w
+        out.append(one.buffer(n,quad_segs=16).buffer(-n,quad_segs=16)); X+=adv+w+track      # closes the tiny nicks where strokes meet
+        if i<len(s)-1: X-=xh*(SIDE.get(ch,(0,0))[1]+SIDE.get(s[i+1],(0,0))[0])
     return unary_union(out),X-w/2-track
 
 def word(gap,letters='inkar'):

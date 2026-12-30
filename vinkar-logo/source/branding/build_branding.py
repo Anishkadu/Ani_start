@@ -54,7 +54,9 @@ def main(*want):
         Image.open(g('flat.png')).convert('RGB').save(g('flat.jpg'),quality=90,subsampling=0); guide.FLAT,guide.PHONE='file://'+g('flat.jpg'),'file://'+g('phone.png')
         for i,f in enumerate(guide.PAGES): p=f(); q=f'{tmp}/guide-{i}.pdf'; pdfs.setdefault('guide',[]).append((q,210,297)); add(html(p),p['w'],p['h'],pdf=q,mm=[210,297])
     if hit('viinkar-texts.txt'):                          # written so that every Windows computer shows the Marathi and the emoji
-        open(OUT_+'/viinkar-texts.txt','w',encoding='utf-8-sig',newline='\r\n').write('\n\n\n'.join([t['name'].upper()+'\n\n'+t['text'] for t in guide.TEXTS]+['YOUR FIRST SIX POSTS, IN THIS ORDER']+[f'{i}. {t["name"].upper()}\n'+'\n'.join(filter(None,(t['when'],'File: '+t['file'],t.get('cover') and 'Cover: '+t['cover'])))+'\n\n'+t['text'] for i,t in enumerate(guide.POSTS,1)])+'\n')
+        both=lambda t,file='':t['mr'] if t['mr']==t['en'] else f"{t['mr']}\n\nIn English{file and ': '+file}\n\n{t['en']}"
+        post=lambda i,t:f'{i}. {t["name"].upper()}\n'+'\n'.join(filter(None,(t['when'],'File: '+t['file'],t.get('cover') and 'Cover: '+t['cover'])))+'\n\n'+both(t,t.get('en_file',''))
+        open(OUT_+'/viinkar-texts.txt','w',encoding='utf-8-sig',newline='\r\n').write('\n\n\n'.join([t['name'].upper()+'\n\n'+both(t) for t in guide.TEXTS]+['YOUR FIRST SIX POSTS, IN THIS ORDER']+[post(i,t) for i,t in enumerate(guide.POSTS,1)])+'\n')
     shoot(jobs,tmp)
     for n,parts in pdfs.items():
         if n=='guide': join(parts,f'{OUT_}/viinkar-brand-guide.pdf','विinkar brand guide')

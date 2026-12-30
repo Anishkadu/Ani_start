@@ -1,11 +1,12 @@
 [
- {"name": "Instagram name", "text": "विinkar | Handmade Crochet", "guide": false, "profile": true},
- {"name": "Instagram bio", "text": "Handmade crochet, प्रेमाने विणलेलं 🧶\nTradition in every धागा\nComing soon to दादर 📍\nOrder साठी DM किंवा WhatsApp करा 💌", "profile": true},
- {"name": "WhatsApp link", "text": "{wa}", "guide": false, "profile": true},
- {"name": "Email", "text": "{mail}", "guide": false, "contact": true},
- {"name": "Phone", "text": "{phone}", "guide": false, "contact": true},
- {"name": "Bio in Marathi", "text": "हाताने विणलेलं, प्रेमाने बनवलेलं 🧶\nधाग्याधाग्यात परंपरा, टाक्याटाक्यात प्रेम\nलवकरच दादरमध्ये 📍\nऑर्डरसाठी DM किंवा WhatsApp करा 💌"},
- {"name": "Under a photo", "text": "Fresh off the hook: [what it is] 🧶\nMade by hand, [size], [colours].\nOrder साठी DM किंवा WhatsApp करा:\n{phone}"},
- {"name": "When someone orders", "text": "धन्यवाद! तुमची ऑर्डर मिळाली 💜\nYour [what it is] will be ready by [date]."},
- {"name": "When it is sent", "text": "Your parcel is on its way! 📦\nPhoto काढा आणि tag करा, आम्हाला खूप आवडेल!\n@{insta}"}
+ {"name": "Instagram name", "mr": "विinkar | Handmade Crochet", "en": "विinkar | Handmade Crochet", "guide": false, "profile": true},
+ {"name": "Instagram bio", "mr": "हाताने विणलेलं, प्रेमाने बनवलेलं 🧶\nHandmade crochet, धाग्याधाग्यात परंपरा\nलवकरच दादरमध्ये 📍\nOrder साठी DM किंवा WhatsApp करा 💌", "en": "Handmade crochet, made with love 🧶\nTradition in every thread\nComing soon to Dadar 📍\nTo order, DM or WhatsApp us 💌", "profile": true},
+ {"name": "WhatsApp link", "mr": "{wa}", "en": "{wa}", "guide": false, "profile": true},
+ {"name": "Email", "mr": "{mail}", "en": "{mail}", "guide": false, "contact": true},
+ {"name": "Phone", "mr": "{phone}", "en": "{phone}", "guide": false, "contact": true},
+ {"name": "Taglines", "mr": "हाताने विणलेलं, प्रेमाने बनवलेलं\nधाग्याधाग्यात परंपरा, टाक्याटाक्यात प्रेम", "en": "Handmade with love\nTradition in every thread"},
+ {"name": "Hashtags", "mr": "#विणकाम #मराठी #crochet #handmade #dadar", "en": "#crochet #handmade #handmadecrochet #mumbai #dadar"},
+ {"name": "Under a photo", "mr": "नुकतंच विणून झालं: [काय आहे] 🧶\nहाताने विणलेलं, [माप], [रंग].\nOrder साठी DM किंवा WhatsApp करा:\n{phone}", "en": "Fresh off the hook: [what it is] 🧶\nMade by hand, [size], [colours].\nTo order, DM or WhatsApp us:\n{phone}"},
+ {"name": "When someone orders", "mr": "धन्यवाद! तुमची ऑर्डर मिळाली 💜\n[काय आहे] [तारीख] पर्यंत तयार होईल.", "en": "Thank you! We have your order 💜\nYour [what it is] will be ready by [date]."},
+ {"name": "When it is sent", "mr": "तुमचं पार्सल निघालंय! 📦\nPhoto काढा आणि आम्हाला tag करा, खूप आवडेल!\n@{insta}", "en": "Your parcel is on its way! 📦\nTake a photo and tag us, we’d love to see it!\n@{insta}"}
 ]

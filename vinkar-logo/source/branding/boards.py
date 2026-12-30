@@ -60,7 +60,7 @@ def phone(w=420,h=860,rows=3):
     o=at(22,64,circle_(profile(),104))+T(146,74,240,'विinkar',30,NIGHT,700,1.2)+T(146,113,244,CONTACT['insta'],19,NIGHT,500,1.3)
     o+=''.join(f'<div style="position:absolute;left:{x}px;top:192px;width:178px;height:38px;border-radius:11px;background:{c}"></div>' for x,c in((22,VIOLET),(208,'#E9E3F5')))
     o+=T(22,192,178,'Follow',19,WHITE,600,'38px','center')+T(208,192,178,'Message',19,NIGHT,600,'38px','center')
-    for n,i in enumerate(hl): o+=at(20+n*76,254,circle_(cover(i),62))+T(12+n*76,320,78,COVERS[i][1],15,NIGHT,500,1.3,'center')
+    for n,i in enumerate(hl): o+=at(20+n*76,254,circle_(cover(i),62))+T(12+n*76,320,78,COVERS_MR[i],15,NIGHT,500,1.3,'center')
     o+=at(0,362,grid(tw,rows))
     return f'<div style="position:relative;width:{w-20}px;height:{h-20}px;border:10px solid {NIGHT};border-radius:56px;background:#fff;overflow:hidden">{o}<div style="position:absolute;left:50%;top:14px;width:104px;height:26px;margin-left:-52px;border-radius:14px;background:{NIGHT}"></div></div>'
 

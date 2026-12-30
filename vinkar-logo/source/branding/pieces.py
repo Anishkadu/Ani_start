@@ -16,26 +16,33 @@ if os.environ.get('CONTACT'): CONTACT.update(json.load(open(os.environ['CONTACT'
 
 # ================= Instagram
 W,H=1080,1350                     # 4:5; the profile grid shows the middle 1012 px, so nothing important sits closer than 60 px to the sides
-def post_logo():
-    k=ratio('viinkar-logo')*880
-    return page_(W,H,LILAC,art(W,H,defs()+patch(W,H,108,160,True,4)+patch(W,H,108,1190,False,4,shift=1))+at(100,675-k/2-3,logo('viinkar-logo',880)))
-def post_meaning():
+# the four posts with words: Marathi first; en=True: the same post in English
+def post_logo(en=False):
+    k=ratio('viinkar-logo')*(880 if en else 860)
+    if en: return page_(W,H,LILAC,art(W,H,defs()+patch(W,H,108,160,True,4)+patch(W,H,108,1190,False,4,shift=1))+at(100,675-k/2-3,logo('viinkar-logo',880)))
+    return page_(W,H,LILAC,art(W,H,defs()+patch(W,H,108,52,True,2)+patch(W,H,108,1298,False,2,shift=1))+T(90,276,900,'नमस्कार! आम्ही',92,VIOLET,lh=1.25,head=True,align='center')
+        +at(110,464,logo('viinkar-logo',860))+T(60,464+k+68,960,'धाग्याधाग्यात परंपरा,<br>टाक्याटाक्यात प्रेम.',80,VIOLET,lh=1.3,head=True,align='center'))
+def post_meaning(en=False):
     b=patch(W,H,90,1300,False,3,shift=1,night=True)
     return page_(W,H,VIOLET,art(W,H,defs(True)+b)+at(86,112,logo('viinkar-marathi-no-tagline',780,WHITE,ROSE))
-        +T(90,560,900,'vin-kar &nbsp;·&nbsp; Marathi word',44,ROSE,600)
+        +(T(90,560,900,'vin-kar &nbsp;·&nbsp; Marathi word',44,ROSE,600)
         +T(86,610,920,'weaver',216,WHITE,lh=1,head=True)
-        +T(90,868,860,'Someone who turns thread<br>into something you can hold.<br>We just use a crochet hook.',52,LILAC,500,1.32))
-def post_look():
+        +T(90,868,860,'Someone who turns thread<br>into something you can hold.<br>We just use a crochet hook.',52,LILAC,500,1.32) if en else
+        T(90,540,900,'म्हणजे',58,ROSE,600)+T(86,620,940,'धाग्यातून गोष्टी<br>घडवणारे हात.',118,WHITE,lh=1.24,head=True)
+        +T(90,944,900,'आमच्याकडे हातमाग नाही,<br>क्रोशाची सुई आहे.',58,LILAC,500,1.34)))
+def post_look(en=False):
     line=lambda d,x,y:f'<path d="{d}" fill="none" stroke="{VIOLET}" stroke-width="5" stroke-linecap="round"/><circle cx="{x}" cy="{y}" r="10" fill="{VIOLET}"/>'
-    return page_(W,H,BUTTER,T(90,84,900,'Look closer',132,VIOLET,lh=1,head=True)+at(170,326,logo('viinkar-vi',690))
+    a,hook_,yarn_,b=('Look closer','a crochet hook','a ball of yarn','Together they spell वि,<br>the first letter of our name.') if en else ('नीट बघा!','क्रोशाची सुई','लोकरीचा गोळा','दोन्ही मिळून होतो वि,<br>आमच्या नावाचं पहिलं अक्षर.')
+    return page_(W,H,BUTTER,(T(90,84,900,a,132,VIOLET,lh=1,head=True) if en else T(88,56,900,a,166,VIOLET,lh=1.15,head=True))+at(170,326,logo('viinkar-vi',690))
         +art(W,H,line('M842 536C884 482 890 420 862 366',842,536)+line('M520 902C530 1010 590 1066 668 1076',520,902))
-        +T(640,296,370,'a crochet hook',50,VIOLET,600,1.1,'center')+T(686,1048,330,'a ball of yarn',50,VIOLET,600,1.1)
-        +T(90,1168,900,'Together they spell वि,<br>the first letter of our name.',48,VIOLET,500,1.25))
+        +T(640,296 if en else 288,370,hook_,50 if en else 54,VIOLET,600,1.1 if en else 1.25,'center')+T(686,1048 if en else 1042,330,yarn_,50 if en else 54,VIOLET,600,1.1 if en else 1.25)
+        +T(90,1168 if en else 1164,900,b,48 if en else 50,VIOLET,500,1.25 if en else 1.3))
 CARE=[('care','Wash it by hand','in cool water.'),('wring','Press the water out.','Don’t wring it.'),('flat','Dry it flat,','in the shade.'),('hang','Fold it away.','Hanging stretches it.')]
-def post_care():
-    o=T(90,88,900,'Make it last',138,VIOLET,lh=1,head=True)
-    for i,(ic,a,b) in enumerate(CARE): y=292+i*192; o+=at(90,y,icon(ic,140,w=11))+T(286,y-1,720,f'{a}<br>{b}',56,VIOLET,500,1.26)
-    return page_(W,H,LILAC,art(W,H,defs()+patch(W,H,90,1250,False,3))+o)
+CARE_MR=[('care','थंड पाण्यात','हाताने धुवा.'),('wring','पिळू नका,','दाबून पाणी काढा.'),('flat','सावलीत, सपाट','ठेवून वाळवा.'),('hang','घडी घालून ठेवा,','टांगू नका.')]
+def post_care(en=False):
+    o=T(90,88,900,'Make it last',138,VIOLET,lh=1,head=True) if en else at(92,72,fit(marathi_word('प्रेमाने जपा')[0],820,label='प्रेमाने जपा')[0])          # Marathi headings hang on the hook
+    for i,(ic,a,b) in enumerate(CARE if en else CARE_MR): y=292+i*192 if en else 340+i*200; o+=at(90,y,icon(ic,140,w=11))+T(286,y-(1 if en else 5),760,f'{a}<br>{b}',56 if en else 58,VIOLET,500,1.26 if en else 1.29)
+    return page_(W,H,LILAC,art(W,H,defs()+patch(W,H,90,1250 if en else 1290,False,3))+o)
 def post_frame(photo=''):
     """photo frame: the window in the middle is empty (transparent in the PNG)"""
     x0,y0,x1,y1,r=66,66,1014,1086,24; nx=20; ny=round((y1-y0)/((x1-x0)/nx)); lace=''; hole=''
@@ -53,11 +60,13 @@ def post_word(i):
     """announcement: a Marathi word on the hook, its yarn writes the English one"""
     t,e,_,bg,ink,pk,g=WORDS[i]; pic,H_=fit(lockup(i),880,ink,pk,label=f'{t}, {e}')
     return page_(W,H,bg,art(W,H,defs(g)+patch(W,H,108,1082,False,5,shift=i,night=g))+at(100,490-H_/2,pic))
+COVERS_MR=['नवीन','दुकान','ऑर्डर','प्रेम','निगा','विणकाम']          # the names to type under the covers in Instagram
 COVERS=[('new','New',LILAC,VIOLET,PINK),('shop','Shop',PINK,WHITE,WHITE),('order','Orders',VIOLET,WHITE,BUTTER),('love','Love',BUTTER,PINK,PINK),('care','Care',LILAC,VIOLET,PINK),('make','Making',VIOLET,LILAC,PINK)]
 def cover(i):
     ic,_,bg,c,c2=COVERS[i]; return page_(1080,1920,bg,at(540-240,960-240,icon(ic,480,c,c2,11)))
 def profile(): return page_(1080,1080,LILAC,at(0,0,re.sub(r'<title>.*?</title>|<rect[^>]*/>','',open(os.path.join(ROOT,'final','viinkar-profile-picture.svg')).read())))
-INSTAGRAM=dict([('profile-picture',profile),('post-1-logo',post_logo),('post-2-meaning',post_meaning),('post-3-look-closer',post_look),('post-4-care',post_care),('photo-frame',post_frame),('story',story)]+[('announcements/'+w[1].replace(' ','-'),functools.partial(post_word,i)) for i,w in enumerate(WORDS)]+[(f'highlights/{COVERS[i][1].lower()}',functools.partial(cover,i)) for i in range(6)])
+POSTS_=[('post-1-logo',post_logo),('post-2-meaning',post_meaning),('post-3-look-closer',post_look),('post-4-care',post_care)]
+INSTAGRAM=dict([('profile-picture',profile),*POSTS_,*[('in-english/'+n,functools.partial(f,True)) for n,f in POSTS_],('photo-frame',post_frame),('story',story)]+[('announcements/'+w[1].replace(' ','-'),functools.partial(post_word,i)) for i,w in enumerate(WORDS)]+[(f'highlights/{COVERS[i][1].lower()}',functools.partial(cover,i)) for i in range(6)])
 
 # ================= Print, 10 px = 1 mm. b(w,h) = a drawing that also covers the 3 mm around the piece
 def full(w,h,body): return f'<div style="position:absolute;left:-30px;top:-30px;width:{w+60}px;height:{h+60}px;overflow:hidden">{picture(w+60,h+60,f"""<g transform="translate(30 30)">{body}</g>""")}</div>'

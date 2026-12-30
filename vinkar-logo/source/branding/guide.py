@@ -90,10 +90,10 @@ def words_(f):
 TEXTS,POSTS=words_('texts.json'),words_('posts.json')
 plain=lambda t: re.sub('[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]','',t).replace(' \n','\n').strip()             # the fonts have no emoji
 def g_say():
-    o=title('Words to copy',WHITE)+T(M,186,890,'Write the way you talk to a friend: short, warm, in both languages.',30,LILAC,500,1.32); y=256
+    o=title('Words to copy',WHITE)+T(M,186,890,'Write the way you talk to a friend: short and warm. Every text is there in English too, in the file viinkar-texts.',30,LILAC,500,1.32); y=296
     for t in TEXTS:
         if not t.get('guide',True): continue
-        a=plain(t['text']); n=a.count('\n')+1+(max(map(len,a.split('\n')))>46); h=36+n*42; o+=box_(M,y,890,h,NIGHT)+T(M+32,y+17,230,t['name'],30,ROSE,600,1.3)+T(M+272,y+17,606,a.replace('\n','<br>'),30,WHITE,500,'42px'); y+=h+16
+        a=plain(t['mr']); n=a.count('\n')+1+(max(map(len,a.split('\n')))>46); h=36+n*42; o+=box_(M,y,890,h,NIGHT)+T(M+32,y+17,230,t['name'],30,ROSE,600,1.3)+T(M+272,y+17,606,a.replace('\n','<br>'),30,WHITE,500,'42px'); y+=h+16
     return page_(GW,GH,VIOLET,o)
 def g_dont():
     o=title('Please don’t'); lw=300; k=ratio('viinkar-logo')*lw; w,h=435,268; c=lambda s:at((w-lw)/2,(h-k)/2,s); L_=logo('viinkar-logo',lw)
@@ -105,16 +105,17 @@ def g_dont():
         x=M+(i%2)*455; y=222+(i//2)*392; o+=box_(x,y,w,h,bg,s)+at(x+4,y+h+18,picture(44,44,f'<path d="M8 8L36 36M36 8L8 36" stroke="{PINK}" stroke-width="8" stroke-linecap="round" fill="none"/>'))+T(x+60,y+h+16,380,n,33,VIOLET,600,1.4)
     return page_(GW,GH,LILAC,o)
 FILES=[('logos',(('On a photo or a light colour','viinkar-logo.png'),('On violet or another dark colour','viinkar-logo-for-dark.png'),('In Marathi','viinkar-marathi.png'),('For a rubber stamp','viinkar-monogram-black.png'),('The printer asks for “vector”','the svg folder'))),
-       ('instagram',(('Profile picture, posts, frame, story, covers',''),('New, Coming soon, Offer and more','the announcements folder'))),('video',(('Dadar reel, its cover, and the outro for every reel',''),)),
+       ('instagram',(('Profile picture, posts, frame, story, covers',''),('The posts in English','the in-english folder'),('New, Coming soon, Offer and more','the announcements folder'))),('video',(('Dadar reel, its cover, and the outro for every reel',''),)),
        ('print',(('PDFs for the printer, to send as they are',''),)),('print-at-home',(('A4 stickers for parcels, for your own printer',''),)),
        ('pattern',(('Wrapping paper and fabric','granny-pattern.png'),)),('words, icons',(('See-through pictures to lay over a post',''),)),('fonts',(('To install, or to upload in your design app',''),)),('viinkar-texts',(('Bio, captions and messages to copy',''),))]
 def g_files():
-    o=title('Which file do I need?',size=84); y=222
+    o=title('Which file do I need?',size=84); y=206
     for n,(name,rows) in enumerate(FILES):
-        if n: o+=f'<div style="position:absolute;left:{M}px;top:{y}px;width:890px;height:3px;border-radius:2px;background:{LILAC}"></div>'; y+=24
+        if n: o+=f'<div style="position:absolute;left:{M}px;top:{y}px;width:890px;height:3px;border-radius:2px;background:{LILAC}"></div>'; y+=21
         o+=T(M,y-2,270,name,36,VIOLET,lh=1.1,head=True)
-        for a,b in rows: o+=T(356,y,640,B6(a)+(f'<br>{b}' if b else ''),28,VIOLET,500,1.26); y+=35*(2 if b else 1)+12
-        y+=12
+        for a,b in rows: o+=T(356,y,640,B6(a)+(f'<br>{b}' if b else ''),28,VIOLET,500,1.22); y+=34*(2 if b else 1)+10
+        y+=10
+    assert y<GH-30,y
     return page_(GW,GH,WHITE,o)
 FLAT,PHONE='flat.jpg','phone.png'                     # pictures made by build_branding.py: in a PDF, scaled-down pieces would be cut at the page end
 PAGES=[g_cover,g_idea,g_logos,g_room,g_colours,g_fonts,g_pattern,g_words,g_insta,g_print,g_say,g_dont,g_files]

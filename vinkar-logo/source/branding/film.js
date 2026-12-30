@@ -48,20 +48,26 @@ function strip(root,kind,id,d=135){
 const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,style:'display:block'},document.body); svg.insertAdjacentHTML('beforeend',D.defs);
 const {LILAC,VIOLET,PINK,BUTTER,WHITE,ROSE}=D.colours;
 
-/* ---- the ending: ball, hook, letters, line, squares. Its last picture is the brand's story picture */
+/* the Instagram name on a violet button */
+function handle(p,y,size=52){
+ const d=D.handle,k=size/d.up,w=d.w*k+92,h=size*2.06,g=el('g',{},p); el('rect',{x:-w/2,y:-h/2,width:w,height:h,rx:h/2,fill:VIOLET},g);
+ for(const l of d.letters) el('path',{d:l.d,fill:WHITE,transform:`translate(${l.x*k} ${d.mid*k}) scale(${k} ${-k})`},g);
+ return t=>{const s=spring(t,1.5,6);set(g,{display:t>0?'inline':'none',transform:`translate(${W/2} ${y+(1-s)*70}) scale(${mix(.55,1,s)})`})};
+}
+/* ---- the ending: ball, hook, letters, line, squares, and the Instagram name */
 function outro(p){
  const g=el('g',{},p); el('rect',{width:W,height:H,fill:LILAC},g);
- const top=squares(g,'g',108,376,5,-1,0), low=squares(g,'g',108,1544,5,1,1), rope=el('path',{stroke:PINK,'stroke-linecap':'round',fill:'none'},g), o=lockup(D.logo,g,VIOLET,PINK), k=880/(D.logo.box[2]-D.logo.box[0]), [mx,my]=middle(o,k), b=D.logo.balls[0];
+ const top=squares(g,'g',108,376,5,-1,0), low=squares(g,'g',108,1544,5,1,1), rope=el('path',{stroke:PINK,'stroke-linecap':'round',fill:'none'},g), o=lockup(D.logo,g,VIOLET,PINK), k=880/(D.logo.box[2]-D.logo.box[0]), [mx,my]=middle(o,k), b=D.logo.balls[0], name=handle(g,1296), rise=t=>-46*soft(at(t,2.2,2.75));
  return t=>{
   /* close to the ball first, then back to the whole logo */
-  const e=soft(at(t,.42,1.02)), z=Math.exp(mix(Math.log(3.1),0,e)), f=(1/z-1/3.1)/(1-1/3.1), px=mix(b.x*k+mx,0,f), py=mix(b.y*k+my,0,f), X=W/2-px*z, Y=960-3-py*z, K=k*z;
+  const e=soft(at(t,.42,1.02)), z=Math.exp(mix(Math.log(3.1),0,e)), f=(1/z-1/3.1)/(1-1/3.1), px=mix(b.x*k+mx,0,f), py=mix(b.y*k+my,0,f), X=W/2-px*z, Y=960-3+rise(t)-py*z, K=k*z;
   place(o,X+mx*z,Y+my*z,K);
   const drop=1-spring(t+.10,1.35,5.2), fall=drop*1250/z;
   pose(o,{hook:far(at(t,.55,1.15)),pen:io(at(t,1.05,2.45)),
    ink:(i,l)=>{const a=t-(l.up?.86+i*.075:.70+i*.10);return l.up?[spring(a,1.6,7.5),0]:[spring(a,1.5,6),swing(a,i?7:-7)]},
    ball:{y:-fall/k,turn:-drop*560+swing(t-.62,16,1.1,2.2)}});
   const bx=X+mx*z+b.x*K, by=Y+my*z+(b.y-fall/k)*K, up=at(t,.44,.72); set(rope,{d:`M${bx+b.r*K*.0} ${-200}V${mix(by-b.r*K*.9,-260,io(up))}`,'stroke-width':D.logo.w*K,display:up<1?'inline':'none'});
-  pop(top,t-1.25); pop(low,t-1.25);
+  pop(top,t-1.25); pop(low,t-1.25); name(t-2.42);
  };
 }
 

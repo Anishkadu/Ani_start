@@ -82,7 +82,12 @@ def g_print():
     o=at(0,0,f'<img src="{FLAT}" width="{GW}" height="{GW*1.25:.0f}" style="display:block" alt="">')+T(M-2,1254,890,'Tags, cards and labels',50,VIOLET,lh=1.1,head=True)
     for i,(a,b) in enumerate(SIZES): o+=T(M+(i%3)*306,1322+(i//3)*72,300,f'{B6(a)}<br>{b}',25,VIOLET,500,1.26)
     return page_(GW,GH,BUTTER,o)
-TEXTS=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'texts.json')))               # all texts to copy: here, in viinkar-texts.txt and on the brand page
+def words_(f):
+    """texts.json and posts.json: all texts to copy, here, in viinkar-texts.txt and on the brand page. {phone} and so on come from CONTACT"""
+    s=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),f)).read()
+    for k,v in CONTACT.items(): s=s.replace('{'+k+'}',v)
+    return json.loads(s)
+TEXTS,POSTS=words_('texts.json'),words_('posts.json')
 plain=lambda t: re.sub('[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]','',t).replace(' \n','\n').strip()             # the fonts have no emoji
 def g_say():
     o=title('Words to copy',WHITE)+T(M,186,890,'Write the way you talk to a friend: short, warm, in both languages.',30,LILAC,500,1.32); y=256

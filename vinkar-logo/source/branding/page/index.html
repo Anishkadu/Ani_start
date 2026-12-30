@@ -18,6 +18,7 @@ h2{display:flex;align-items:center;gap:16px;margin-right:calc(50% - 50vw);font:4
 h2 svg{flex:1;height:60px;overflow:hidden}
 h2 path{fill:none;stroke:var(--thread,var(--pink));stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 h3{font:700 22px/1.25 'Baloo 2',system-ui,sans-serif}
+h4{margin:0;font:700 18px/1.3 'Baloo 2',system-ui,sans-serif}
 a{color:inherit}
 button{font:600 17px/1.2 'Baloo 2',system-ui,sans-serif;cursor:pointer;min-height:44px;padding:8px 20px;border:2px solid var(--b,var(--violet));border-radius:22px;background:var(--b,var(--violet));color:var(--bt,#fff)}
 button.line{background:none;border-color:currentColor;color:inherit}
@@ -70,7 +71,21 @@ header .row{justify-content:center;padding:0 16px}
 .say{display:grid;gap:16px;margin-top:28px}
 .say article{background:#fff;border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:10px;align-items:start}
 .say p{flex:1;font-size:19px;line-height:1.5;white-space:pre-line}
-@media(min-width:760px){.say{grid-template-columns:repeat(2,minmax(0,1fr))}.say article:first-child{grid-column:span 2;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 24px}}
+@media(min-width:760px){.say{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#start .it,#start .face{color:var(--night);--b:var(--violet);--bt:#fff}#start :is(.it,.face) :focus-visible{outline-color:var(--pink)}#start .pic img{box-shadow:none}#start>div>h3{font-size:26px}#start>div>h3+p{max-width:640px;margin-bottom:16px;font-weight:600}
+.me{display:grid;gap:12px;margin-bottom:48px}
+.me article{background:#fff;border-radius:28px;padding:20px 24px;display:flex;flex-direction:column;gap:8px;align-items:start}
+.me .it p{flex:1;font-size:19px;white-space:pre-line;overflow-wrap:anywhere}.me .it span{font-size:16px}
+.me .face{background:var(--lilac);align-items:center;justify-content:center;gap:14px}.me .face .pic{width:min(170px,50vw)}.me .face img{border-radius:50%}
+.two-up{margin-bottom:0}.plan{list-style:none;margin:0 0 48px;padding:0;display:grid;gap:12px}
+.plan li{background:#fff;border-radius:28px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.plan .shot{border-radius:18px;overflow:hidden;align-self:start}.plan .shot img{aspect-ratio:4/5;object-fit:cover}.plan .tall img{aspect-ratio:3/4}
+.plan p{margin:6px 0 14px;font-size:18px;white-space:pre-line}
+.plan .when{display:inline-block;background:var(--butter);border-radius:14px;padding:1px 12px;margin-bottom:6px;font-weight:600;font-size:15px}
+@media(min-width:560px){.plan li{grid-template-columns:200px minmax(0,1fr);gap:20px}}
+@media(min-width:760px){.me{grid-template-columns:220px repeat(2,minmax(0,1fr))}.two-up{grid-template-columns:repeat(2,minmax(0,1fr))}.me .face{grid-row:span 2}.me .it:nth-child(3){grid-row:span 2}}
+@media(min-width:1100px){.plan{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
 
 .films{display:grid;gap:36px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .films video,.films .pic img{display:block;width:100%;aspect-ratio:9/16;border-radius:24px;background:var(--violet)}
@@ -132,7 +147,21 @@ html{scroll-behavior:smooth}}
   <div class="row"><button id="all">Save everything</button><button class="line" data-save="files/viinkar-brand-guide.pdf">Save the brand guide</button></div>
   <div class="edge"></div>
 </header>
-<nav aria-label="On this page"><a href="#logos">Logos</a><a href="#videos">Videos</a><a href="#texts">Texts</a><a href="#instagram">Instagram</a><a href="#stickers">Stickers</a><a href="#print">Print</a><a href="#colours">Colours</a><a href="#pattern">Pattern</a><a href="#overlays">Words and drawings</a><a href="#fonts">Fonts</a></nav>
+<nav aria-label="On this page"><a href="#start">Start here</a><a href="#logos">Logos</a><a href="#videos">Videos</a><a href="#texts">Texts</a><a href="#instagram">Instagram</a><a href="#stickers">Stickers</a><a href="#print">Print</a><a href="#colours">Colours</a><a href="#pattern">Pattern</a><a href="#overlays">Words and drawings</a><a href="#fonts">Fonts</a></nav>
+
+<section id="start" class="violet"><div>
+  <h2>Set up your Instagram</h2>
+  <p class="intro">Save a picture, copy the words, paste them in Instagram.</p>
+  <h3>Your profile</h3>
+  <p>Use the Instagram app on your phone. Open your profile and tap Edit profile.</p>
+  <div class="me" id="M"></div>
+  <h3>Your first six posts, in this order</h3>
+  <p>They fill two rows of your profile. After these, post your own photos. You can leave Instagram’s AI label off: these are drawings, and the label is for AI pictures that look like real photos.</p>
+  <ol class="plan" id="F"></ol>
+  <h3>If you want Email and Call buttons</h3>
+  <p>They need a free business account. In your profile menu, tap Account type and tools, then Switch to professional account. After that, fill these in under Edit profile, Contact options. Business accounts get fewer popular songs for reels.</p>
+  <div class="me two-up" id="E"></div>
+</div></section>
 
 <section id="logos"><div>
   <h2>Logos</h2>
@@ -147,7 +176,7 @@ html{scroll-behavior:smooth}}
 </div></section>
 
 <section id="texts" class="pink"><div>
-  <h2>Texts to copy</h2>
+  <h2>More texts to copy</h2>
   <div class="say" id="S"></div>
 </div></section>
 

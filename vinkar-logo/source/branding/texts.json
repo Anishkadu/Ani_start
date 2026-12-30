@@ -1,9 +1,11 @@
 [
- {"name": "Instagram name", "text": "विinkar | Handmade Crochet", "guide": false},
- {"name": "Instagram bio", "text": "Handmade crochet, प्रेमाने विणलेलं 🧶\nTradition in every धागा\nComing soon to दादर 📍\nOrder साठी DM करा 💌"},
- {"name": "Bio in Marathi", "text": "हाताने विणलेलं, प्रेमाने बनवलेलं 🧶\nधाग्याधाग्यात परंपरा, टाक्याटाक्यात प्रेम\nलवकरच दादरमध्ये 📍\nऑर्डरसाठी DM करा 💌"},
- {"name": "With the Dadar reel", "text": "लवकरच दादरमध्ये! 📍\nHandmade crochet, प्रेमाने विणलेलं 🧶\nFollow करा, म्हणजे date चुकणार नाही 💜\n#crochet #handmade #dadar #mumbai"},
- {"name": "Under a photo", "text": "Fresh off the hook: [what it is] 🧶\nMade by hand, [size], [colours].\nOrder साठी DM करा."},
+ {"name": "Instagram name", "text": "विinkar | Handmade Crochet", "guide": false, "profile": true},
+ {"name": "Instagram bio", "text": "Handmade crochet, प्रेमाने विणलेलं 🧶\nTradition in every धागा\nComing soon to दादर 📍\nOrder साठी DM किंवा WhatsApp करा 💌", "profile": true},
+ {"name": "WhatsApp link", "text": "{wa}", "guide": false, "profile": true},
+ {"name": "Email", "text": "{mail}", "guide": false, "contact": true},
+ {"name": "Phone", "text": "{phone}", "guide": false, "contact": true},
+ {"name": "Bio in Marathi", "text": "हाताने विणलेलं, प्रेमाने बनवलेलं 🧶\nधाग्याधाग्यात परंपरा, टाक्याटाक्यात प्रेम\nलवकरच दादरमध्ये 📍\nऑर्डरसाठी DM किंवा WhatsApp करा 💌"},
+ {"name": "Under a photo", "text": "Fresh off the hook: [what it is] 🧶\nMade by hand, [size], [colours].\nOrder साठी DM किंवा WhatsApp करा:\n{phone}"},
  {"name": "When someone orders", "text": "धन्यवाद! तुमची ऑर्डर मिळाली 💜\nYour [what it is] will be ready by [date]."},
- {"name": "When it is sent", "text": "Your parcel is on its way! 📦\nPhoto काढा आणि tag करा, आम्हाला खूप आवडेल!"}
+ {"name": "When it is sent", "text": "Your parcel is on its way! 📦\nPhoto काढा आणि tag करा, आम्हाला खूप आवडेल!\n@{insta}"}
 ]

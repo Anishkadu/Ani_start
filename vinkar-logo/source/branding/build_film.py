@@ -3,11 +3,11 @@ import json, shutil, subprocess, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 from film_parts import *
 BRAND=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); VIDEO=os.path.join(BRAND,'branding','video'); HERE_=os.path.dirname(os.path.abspath(__file__)); FPS=30
-FAST=dict(reel=[(0,1.2),(3.0,4.5),(6.75,8.3)],outro=[(0,1.35)]); BLUR=8          # seconds in which things move fast: there each picture is eight pictures laid over each other, like a camera sees it
+FAST=dict(reel=[(0,1.2),(3.0,4.5),(6.75,8.3),(9.45,9.8)],outro=[(0,1.35),(2.4,2.75)]); BLUR=8          # seconds in which things move fast: there each picture is eight pictures laid over each other, like a camera sees it
 TIMES=dict(pink=3.0,end=6.9); LENGTH=dict(reel=11.4,outro=4.6)
 def page(tmp):
     soon=word_parts('लवकरच','coming soon',150,262,gap=44); dadar=word_parts('दादर','to dadar',170,236,edge=-900); dadar['hookline']=MH
-    data=dict(logo=logo_parts(),soon=soon,dadar=dadar,ball=ball_d(),defs=defs(False)+defs(True)+defs('pink'),times=TIMES,pin=dict(x=344,up=10,k=.92),colours=dict(LILAC=LILAC,VIOLET=VIOLET,PINK=PINK,BUTTER=BUTTER,WHITE=WHITE,ROSE=ROSE))
+    data=dict(handle=text_part('@'+CONTACT['insta']),logo=logo_parts(),soon=soon,dadar=dadar,ball=ball_d(),defs=defs(False)+defs(True)+defs('pink'),times=TIMES,pin=dict(x=344,up=10,k=.92),colours=dict(LILAC=LILAC,VIOLET=VIOLET,PINK=PINK,BUTTER=BUTTER,WHITE=WHITE,ROSE=ROSE))
     f=os.path.join(tmp,'film.html'); js=open(os.path.join(HERE_,'film.js')).read()
     open(f,'w').write(f'<!doctype html><meta charset="utf-8"><style>html,body{{margin:0;background:#fff}}</style><body><script>window.DATA={json.dumps(data,ensure_ascii=False)}</script><script>{js}</script></body>'); return f
 def shots(html,film,times,folder,scale=1):

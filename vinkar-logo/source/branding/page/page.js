@@ -22,11 +22,18 @@ fill('I',[['post-1-logo','Logo'],['post-2-meaning','What it means'],['post-3-loo
 fill('O',[['profile-picture','Profile picture',1,1],['story','Story',9,16]],([n,name,w,h])=>item('instagram/'+n,name,`viinkar-${n}.png`,w,h));
 fill('H',['New','Shop','Orders','Love','Care','Making'],n=>item('instagram/highlights/'+n.toLowerCase(),n,`viinkar-cover-${n.toLowerCase()}.png`,1,1,1));
 
-const SAY=window.TEXTS;            // texts.js
-fill('S',SAY,({name,text},i)=>`<article><h3>${name}</h3><p>${text}</p><button data-copy="${i}">Copy</button></article>`);
+/* texts.js: TEXTS and POSTS. Every text that can be copied gets a number */
+const SAY=[], copier=(text,label='Copy',line=0)=>`<button${line?' class="line"':''} data-copy="${SAY.push(text)-1}">${label}</button>`;
+fill('S',TEXTS.filter(t=>!t.profile&&!t.contact),({name,text})=>`<article class="it"><h3>${name}</h3><p>${text}</p>${copier(text)}</article>`);
+const where={'Instagram name':['Name'],'Instagram bio':['Bio'],'WhatsApp link':['Link','Tap Links, then Add external link.']};   // the field in Instagram, and how to get there
+const field=({name,text})=>{const [title,how]=where[name]||[name]; return `<article class="it"><h4>${title}</h4>${how?`<span>${how}</span>`:''}<p>${text}</p>${copier(text)}</article>`};
+$('M').innerHTML=`<article class="face">${pic('t/instagram/profile-picture.webp','instagram/profile-picture.png','Profile picture','viinkar-profile-picture.png','',1,1)}${save('instagram/profile-picture.png','Save picture','viinkar-profile-picture.png')}</article>`+TEXTS.filter(t=>t.profile).map(field).join('');
+fill('E',TEXTS.filter(t=>t.contact),field);
+fill('F',POSTS,({file,cover,name,when,text},i)=>{const own=file.split('/').pop(),reel=/mp4$/.test(file),p=cover||file;
+ return `<li class="it"><div class="shot${reel?' tall':''}">${pic(`t/${p.replace('.png','.webp')}`,p,name,`viinkar-${p.split('/').pop()}`,'',4,5)}</div><div><span class="when">${when}</span><h3>${i+1}. ${name}</h3><p>${text}</p><div class="row">${save(file,reel?'Save video':'Save picture',`viinkar-${i+1}-${own.replace(/^post-\d-/,'')}`)}${reel?save(cover,'Save cover',`viinkar-${i+1}-reel-cover.png`,1):''}${copier(text,'Copy caption',1)}</div></div></li>`});
 
 const film=(f,name,use)=>`<article><video src="files/video/${f}.mp4" poster="t/video/${f}.webp" controls muted loop playsinline preload="none" aria-label="${name}"></video><div class="cap"><h3>${name}</h3><p>${use}</p>${save(`video/${f}.mp4`,'Save video')}</div></article>`;
-$('V').innerHTML=film('coming-soon-dadar-reel','Coming soon to Dadar','A reel of 11 seconds.')+film('viinkar-outro','Outro','Put it at the end of every reel.')+`<article class="cover">${pic('t/video/coming-soon-dadar-cover.webp','video/coming-soon-dadar-cover.png','Cover of the Dadar reel','','',9,16)}<div class="cap"><h3>Cover of the reel</h3><p>For your profile grid.</p>${save('video/coming-soon-dadar-cover.png')}</div></article><article class="how"><h3>How to post the reel</h3><ol><li>Save the video and the cover on your phone.</li><li>In Instagram, tap + and Reel, and pick the video.</li><li>Add a song.</li><li>Tap Edit cover and choose the cover picture.</li><li>Paste the caption.</li></ol><button data-copy="${SAY.findIndex(t=>/reel/.test(t.name))}">Copy the caption</button></article>`;
+$('V').innerHTML=film('coming-soon-dadar-reel','Coming soon to Dadar','A reel of 11 seconds.')+film('viinkar-outro','Outro','Put it at the end of every reel.')+`<article class="cover">${pic('t/video/coming-soon-dadar-cover.webp','video/coming-soon-dadar-cover.png','Cover of the Dadar reel','','',9,16)}<div class="cap"><h3>Cover of the reel</h3><p>For your profile grid.</p>${save('video/coming-soon-dadar-cover.png')}</div></article><article class="how"><h3>How to post the reel</h3><ol><li>Save the video and the cover on your phone.</li><li>In Instagram, tap + and Reel, and pick the video.</li><li>Add a song.</li><li>Tap Edit cover and choose the cover picture.</li><li>Paste the caption.</li></ol>${copier(POSTS.find(p=>/reel/.test(p.file)).text,'Copy the caption')}</article>`;
 /* some phones refuse to play straight from the link: then the whole film is fetched first */
 document.querySelectorAll('video').forEach(v=>v.addEventListener('error',async()=>{if(v.src.startsWith('blob:'))return;try{v.src=URL.createObjectURL(await(await fetch(v.src)).blob());v.play()}catch{}}));
 
@@ -35,7 +42,7 @@ fill('A',[['1-big-package-sticker','One big sticker','Fills the whole A4 page.']
 
 fill('P',[
  ['thank-you-card',148,105,'Thank-you card','148 × 105 mm (A6)',2],
- ['business-card',89,51,'Business card','89 × 51 mm. Your name and numbers still go on it.',2],
+ ['business-card',89,51,'Business card','89 × 51 mm, with your WhatsApp, Instagram and email',2],
  ['hang-tag',50,90,'Hang tag','50 × 90 mm, 5 mm hole',2],
  ['round-sticker',50,50,'Sticker','50 mm, round',1],
  ['sew-on-label',60,25,'Sewn label','60 × 25 mm',1],
@@ -115,14 +122,14 @@ async function everything(b){
 }
 async function copy(b,text,el){
  try{await navigator.clipboard.writeText(text);flash(el||b,'Copied')}
- catch{const r=document.createRange(),p=b.closest('article')?.querySelector('p')||el;r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);tell('Marked for you: now press copy.')}
+ catch{const r=document.createRange(),p=(b.closest('.it')||b.closest('article'))?.querySelector('p')||el;r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);tell('Marked for you: now press copy.')}
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'); if(!b) return; const s=b.dataset;
  if(b.id==='all') everything(b);
  else if(s.save) keep(b);
  else if(s.big) show(s.big,s.t,s.as,s.g);
- else if(s.copy) copy(b,SAY[s.copy].text);
+ else if(s.copy) copy(b,SAY[s.copy]);
  else if(s.code) copy(b,s.code,b.querySelector('span'));
 });
 }

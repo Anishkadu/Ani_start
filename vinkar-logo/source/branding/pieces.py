@@ -1,5 +1,6 @@
 """All the pieces of the विinkar branding as HTML: fixed size in pixels, live text in Rozha One and Baloo 2, drawings from art.py.
 Print pieces are drawn at 10 px = 1 mm; whatever reaches the edge runs 30 px (3 mm) past it."""
+import json, os
 from art import *
 HEAD_='Rozha One',"serif"; BODY_='Baloo 2',"sans-serif"
 def T(x,y,w,txt,size,c=VIOLET,weight=500,lh=1.3,align='left',head=False,extra=''):
@@ -9,6 +10,9 @@ def T(x,y,w,txt,size,c=VIOLET,weight=500,lh=1.3,align='left',head=False,extra=''
 def at(x,y,html,extra=''): return f'<div style="position:absolute;left:{n1(x)}px;top:{n1(y)}px;{extra}">{html}</div>'
 def art(w,h,body,extra=''): return f'<div style="position:absolute;left:0;top:0;{extra}">{picture(w,h,body)}</div>'
 def page_(w,h,bg,html): return dict(w=w,h=h,bg=bg,html=html)
+# How to reach the shop. This project is public on GitHub, so the phone number and the email are not in it: build_mine.py puts them in
+CONTACT=dict(insta='vinkar.handmadewithlove',phone='[WhatsApp number]',wa='https://wa.me/[number]',mail='[email]')
+if os.environ.get('CONTACT'): CONTACT.update(json.load(open(os.environ['CONTACT'])))
 
 # ================= Instagram
 W,H=1080,1350                     # 4:5; the profile grid shows the middle 1012 px, so nothing important sits closer than 60 px to the sides
@@ -66,17 +70,16 @@ def tag_front(hole=WHITE):
     return page_(w,h,LILAC,full(w,h,edge(w,h,50,826,4)+eyelet(250,72,hole))+at(43,372-k/2+18,logo('viinkar-logo',414)))
 def tag_back(hole=WHITE):
     w,h=500,900; o=''
-    for i,t in enumerate(('Made by','Size','Price ₹')): y=236+i*84; o+=T(50,y,170,t,32,VIOLET,600,1)+rule(196,y+34,254)
-    for i,(ic,a,b_) in enumerate((('care','Hand wash,','cool water'),('wring','Don’t','wring'),('flat','Dry flat,','in shade'))): x=41+i*142; o+=at(x+29,532,icon(ic,76,w=13))+T(x,626,134,f'{a}<br>{b_}',25,VIOLET,500,1.16,'center',extra='white-space:nowrap;')
+    for i,t in enumerate(('Made by','Size','Price ₹')): y=232+i*80; o+=T(50,y,170,t,32,VIOLET,600,1)+rule(196,y+34,254)
+    for i,(ic,a,b_) in enumerate((('care','Hand wash,','cool water'),('wring','Don’t','wring'),('flat','Dry flat,','in shade'))): x=41+i*142; o+=at(x+29,510,icon(ic,76,w=13))+T(x,602,134,f'{a}<br>{b_}',25,VIOLET,500,1.16,'center',extra='white-space:nowrap;')
     lw=250
-    return page_(w,h,WHITE,full(w,h,f'<rect x="-30" y="736" width="560" height="200" fill="{LILAC}"/>'+eyelet(250,72,hole))+T(50,146,400,'Handmade, just for you',36,VIOLET,lh=1.2,head=True,align='center')+o+at(125,772,logo('viinkar-logo',lw)))
+    return page_(w,h,WHITE,full(w,h,f'<rect x="-30" y="708" width="560" height="222" fill="{LILAC}"/>'+eyelet(250,72,hole))+T(50,146,400,'Handmade, just for you',36,VIOLET,lh=1.2,head=True,align='center')+o+at(125,728,logo('viinkar-logo',lw))+T(0,838,500,'@'+CONTACT['insta'],22,VIOLET,600,1.2,'center'))
 def card_front():
     w,h=890,510; k=ratio('viinkar-logo')*600
     return page_(w,h,LILAC,full(w,h,edge(w,h,44.5,482,3))+at(145,205-k/2,logo('viinkar-logo',600)))
-def card_back(name='[your name]',phone='[WhatsApp number]',insta='[Instagram name]'):
-    w,h=890,510
-    return page_(w,h,VIOLET,full(w,h,edge(w,h,44.5,482,3,2,True))+at(66,74,logo('viinkar-vi',236,WHITE,ROSE))
-        +T(372,92,470,name,58,WHITE,lh=1.1,head=True)+T(374,178,470,phone,35,LILAC,500,1.45)+T(374,229,470,insta,35,LILAC,500,1.45)+T(374,302,470,'handmade with love',30,ROSE,600,1.3))
+def card_back():
+    w,h=890,510; rows=''.join(at(354,172+i*62,icon(ic,40,ROSE,ROSE,14))+T(410,166+i*62,440,CONTACT[k],33,WHITE,500,'52px') for i,(ic,k) in enumerate((('wa','phone'),('insta','insta'),('mail','mail'))))
+    return page_(w,h,VIOLET,full(w,h,edge(w,h,44.5,482,3,2,True))+at(60,96,logo('viinkar-vi',232,WHITE,ROSE))+T(352,88,500,'Handmade crochet',52,WHITE,lh=1.1,head=True)+rows)
 def thanks_front():
     w,h=1480,1050; pic,H=fit(thanks(),1240,label='धन्यवाद, thank you')
     return page_(w,h,LILAC,full(w,h,edge(w,h,74,1002,4))+at(120,462-H/2,pic))
@@ -84,7 +87,7 @@ def thanks_back():
     w,h=1480,1050; o=''.join(rule(110,y,1260,VIOLET,.3) for y in(420,520,620)); lw=400
     return page_(w,h,WHITE,T(110,104,1260,'Made for you by hand,<br>one stitch at a time.',84,VIOLET,lh=1.12,head=True)+o+T(110,706,300,'With love,',46,VIOLET,600,1)+rule(318,752,420)
         +''.join(at(110+i*92,850,icon(ic,66,w=13)) for i,ic in enumerate(('care','wring','flat')))
-        +T(400,842,460,'Wash by hand in cool water.<br>Don’t wring. Dry flat in the shade.',31,VIOLET,500,1.28)+at(1370-lw,790,logo('viinkar-logo',lw)))
+        +T(400,842,460,'Wash by hand in cool water.<br>Don’t wring. Dry flat in the shade.',31,VIOLET,500,1.28)+at(1370-lw,790,logo('viinkar-logo',lw))+T(850,664,520,'Photo काढा, tag करा',32,VIOLET,500,1.3,'right')+T(800,707,570,'@'+CONTACT['insta'],36,PINK,600,1.3,'right'))
 def sticker():
     """50 mm round: handmade with love over the top, tradition in every thread along the bottom"""
     c=250; top,_=around('handmade with love',194,24,5.2); low,_=around('tradition in every thread',222,24,5.2,low=True)
@@ -123,15 +126,15 @@ def panel(rows_top,rows_low,d=95):
     return body+'<g clip-path="url(#in)">'+f'<g transform="translate(0 {PY0+48})">'+patch(A4W,A4H,d,(rows_top-1)*d,True,rows_top,x0=A4W/2)+'</g>'+patch(A4W,A4H,d,PY1-48-(rows_low-1)*d,False,rows_low,1,x0=A4W/2)+'</g>'
 def parcel():
     """one big sticker"""
-    lw=1580; k=ratio('viinkar-logo')*lw; y=1400
-    return page_(A4W,A4H,WHITE,art(A4W,A4H,panel(6,6)+yarn_text('tradition in every thread',74,14,A4W/2,y+k/2+236,VIOLET))+at((A4W-lw)/2,y-k/2,logo('viinkar-logo',lw)))
+    lw=1580; k=ratio('viinkar-logo')*lw; y=1318
+    return page_(A4W,A4H,WHITE,art(A4W,A4H,panel(6,6)+yarn_text('tradition in every thread',74,14,A4W/2,y+k/2+222,VIOLET))+at((A4W-lw)/2,y-k/2,logo('viinkar-logo',lw))+T(0,y+k/2+318,A4W,'@'+CONTACT['insta'],92,PINK,600,1.2,'center'))
 def parcel_address():
     """the same with room to write the address"""
     lw=980; k=ratio('viinkar-logo')*lw; x,w,y=250,1600,1060; o=f'<rect x="{x}" y="{y}" width="{w}" height="1230" rx="56" fill="{WHITE}"/>'
     lines=lambda y0,n:''.join(f'<rect x="{x+90}" y="{y0+i*122}" width="{w-180}" height="5" rx="2" fill="{VIOLET}" opacity=".32"/>' for i in range(n))
-    o+=lines(y+262,4)+lines(y+908,2)+f'<rect x="{x}" y="{y+704}" width="{w}" height="8" fill="{LILAC}"/>'
+    o+=lines(y+262,4)+lines(y+908,3)+f'<rect x="{x}" y="{y+704}" width="{w}" height="8" fill="{LILAC}"/>'
     head=lambda y0,a,b:T(x+90,y0,1200,f'{a} <span style="font-family:\'Baloo 2\';font-weight:500;font-size:52px">{b}</span>',84,VIOLET,lh=1.2,head=True)
-    return page_(A4W,A4H,WHITE,art(A4W,A4H,panel(3,3)+o+yarn_text('tradition in every thread',50,9.500,A4W/2,2440,VIOLET))+at((A4W-lw)/2,565,logo('viinkar-logo',lw))+head(y+58,'To','प्रति')+T(x+90,y+262+3*122-64,300,'Phone',46,VIOLET,500,1.2)+head(y+748,'From','प्रेषक'))
+    return page_(A4W,A4H,WHITE,art(A4W,A4H,panel(3,3)+o+yarn_text('tradition in every thread',50,9.500,A4W/2,2440,VIOLET))+at((A4W-lw)/2,565,logo('viinkar-logo',lw))+head(y+58,'To','प्रति')+T(x+90,y+262+3*122-64,300,'Phone',46,VIOLET,500,1.2)+head(y+748,'From','प्रेषक')+T(x+690,y+776,w-780,'विinkar, '+CONTACT['phone'],54,VIOLET,600,1.3,'right'))
 def small(i):
     """92 x 64 mm"""
     w,h=920,640; ground,ink,pk,sq=((LILAC,VIOLET,PINK,False),(VIOLET,WHITE,ROSE,True),(BUTTER,VIOLET,PINK,False),(PINK,WHITE,BUTTER,'pink'))[i]; base=defs(sq)+patch(w,h,57.500,h-62,False,3,i,x0=w/2,night=sq)

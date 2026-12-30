@@ -57,7 +57,7 @@ def grid(tw,rows=3,gap=3):
     return o
 def phone(w=420,h=860,rows=3):
     tw=(w-20-6)//3; hl=[0,1,2,3,4]
-    o=at(22,64,circle_(profile(),104))+T(146,74,240,'विinkar',30,NIGHT,700,1.2)+T(146,112,240,'handmade with love',20,NIGHT,500,1.3)
+    o=at(22,64,circle_(profile(),104))+T(146,74,240,'विinkar',30,NIGHT,700,1.2)+T(146,113,244,CONTACT['insta'],19,NIGHT,500,1.3)
     o+=''.join(f'<div style="position:absolute;left:{x}px;top:192px;width:178px;height:38px;border-radius:11px;background:{c}"></div>' for x,c in((22,VIOLET),(208,'#E9E3F5')))
     o+=T(22,192,178,'Follow',19,WHITE,600,'38px','center')+T(208,192,178,'Message',19,NIGHT,600,'38px','center')
     for n,i in enumerate(hl): o+=at(20+n*76,254,circle_(cover(i),62))+T(12+n*76,320,78,COVERS[i][1],15,NIGHT,500,1.3,'center')

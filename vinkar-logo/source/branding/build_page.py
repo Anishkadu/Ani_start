@@ -1,10 +1,11 @@
-"""Gathers the brand page in one folder: python3 build_page.py <folder>. The files come from vinkar-logo/branding, so run build_branding.py first."""
+"""Gathers the brand page in one folder: python3 build_page.py <folder> [folder with the branding]. Run build_branding.py first; for the page with your phone
+number and email, build_mine.py, and give its folder here, with CONTACT=contact.json"""
 import glob, shutil, subprocess, sys, tempfile, json
 from concurrent.futures import ProcessPoolExecutor
-import boards
+import boards, guide
 from render import *
 from PIL import Image
-MINE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.abspath(sys.argv[1]); B=os.path.join(ROOT,'branding'); PAGE=os.path.join(MINE,'page')
+MINE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.abspath(sys.argv[1]); B=os.path.abspath(sys.argv[2]) if len(sys.argv)>2 else os.path.join(ROOT,'branding'); PAGE=os.path.join(MINE,'page')
 def small(job):
     """a light copy for the page"""
     src,dst,width,crop=job; i=Image.open(src); i=i.convert('RGBA' if i.mode in('RGBA','P') and i.convert('RGBA').getextrema()[3][0]<255 else 'RGB')
@@ -18,7 +19,7 @@ def main():
     os.makedirs(OUT,exist_ok=True); tmp=tempfile.mkdtemp(); jobs=[]
     for f in('index.html','page.js'): shutil.copy(os.path.join(PAGE,f),OUT)
     shutil.copytree(B,os.path.join(OUT,'files'),dirs_exist_ok=True); names=sorted(os.path.relpath(os.path.join(a,f),B) for a,_,fs in os.walk(B) for f in fs)
-    json.dump(names,open(os.path.join(OUT,'files.json'),'w'),indent=0); open(os.path.join(OUT,'texts.js'),'w').write('window.TEXTS='+open(os.path.join(MINE,'texts.json')).read().strip()+';\n')
+    json.dump(names,open(os.path.join(OUT,'files.json'),'w'),indent=0); open(os.path.join(OUT,'texts.js'),'w').write(''.join(f'window.{n}={json.dumps(l,ensure_ascii=False)};\n' for n,l in(('TEXTS',guide.TEXTS),('POSTS',guide.POSTS))))
     for d,w in(('instagram',540),('print/pictures',700)):
         for f in glob.glob(f'{B}/{d}/**/*.png',recursive=True):
             r=os.path.relpath(f,B)[:-4]

@@ -71,6 +71,14 @@ def word_parts(text,words,xh=136,turn=300,tail=142,edge=None,gap=60):
         lp,q0,q1=loop(x-turn,y,h=xh*.94); path=bridge((edge,y+40),(1,-.1),0,*q0)+lp[1:]+bridge(*q1,(x-gap,y),(1,0),0)[1:]
     g=union(*[p for p,_ in layers],*[l['_g'] for l in let]); x0,y0,x1,y1=g.bounds
     return dict(ink=[letter_part(p,MH) for p in ink],hook=shape(layers[-1][0]),balls=[ball_part(*b)] if b else [],thread=dict(d=curve_d(path),n=round(length([p for p,_ in chain(path,20)]),1)),w=w,ww=w,letters=clean(let),box=[x0,-y1,x1,-y0])
+def text_part(s,font='Baloo2-SemiBold'):
+    """a line of ordinary text as one shape, its middle at 0,0; k = 1 is a letter size of 1"""
+    f=os.path.join(FONTS,font+'.ttf'); t=TTFont(f); gs=t.getGlyphSet(); order=t.getGlyphOrder(); up=t['head'].unitsPerEm; b=hb.Buffer(); b.add_str(s); b.guess_segment_properties(); hb.shape(hb.Font(hb.Face(hb.Blob.from_file_path(f))),b); x=0; o=[]
+    for i,p in zip(b.glyph_infos,b.glyph_positions):
+        q=SVGPathPen(gs); gs[order[i.codepoint]].draw(q); d=q.getCommands()
+        if d: o.append((d,x+p.x_offset))
+        x+=p.x_advance
+    return dict(letters=[dict(d=d,x=round(a-x/2)) for d,a in o],w=x,up=up,mid=t['OS/2'].sxHeight/2)
 BALL=None
 def ball_d():
     d,l=yarnball(0,0,100); return shape(sub(d,l))

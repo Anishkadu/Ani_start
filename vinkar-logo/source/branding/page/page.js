@@ -47,10 +47,13 @@ const paint=()=>{
 };
 paint();
 
-const film=(f,name,use)=>`<article><video src="files/video/${f}.mp4" poster="t/video/${f}.webp" controls muted loop playsinline preload="none" aria-label="${name}"></video><div class="cap"><h3>${name}</h3><p>${use}</p>${save(`video/${f}.mp4`,'Save video')}</div></article>`;
-$('V').innerHTML=film('coming-soon-dadar-reel','Coming soon to Dadar','A reel of 11 seconds.')+film('viinkar-outro','Outro','Put it at the end of every reel.')+`<article class="cover">${pic('t/video/coming-soon-dadar-cover.webp','video/coming-soon-dadar-cover.png','Cover of the Dadar reel','','',9,16)}<div class="cap"><h3>Cover of the reel</h3><p>For your profile grid.</p>${save('video/coming-soon-dadar-cover.png')}</div></article><article class="how"><h3>How to post the reel</h3><ol><li>Save the video and the cover on your phone.</li><li>In Instagram, tap + and Reel, and pick the video.</li><li>Add a song.</li><li>Tap Edit cover and choose the cover picture.</li><li>Paste the caption.</li></ol><button data-copy="reel">Copy the caption</button></article>`;
-/* some phones refuse to play straight from the link: then the whole film is fetched first */
-document.querySelectorAll('video').forEach(v=>v.addEventListener('error',async()=>{if(v.src.startsWith('blob:'))return;tell('One moment, the video is loading.');try{v.src=URL.createObjectURL(await load(v.src));await v.play().catch(()=>{})}catch{tell('The video did not load. Check your internet and try again.')}}));
+const film=(f,name,use)=>`<article><video src="files/video/${f}.mp4" poster="t/video/${f}.webp" controls playsinline preload="none" aria-label="${name}"></video><div class="cap"><h3>${name}</h3><p>${use}</p>${save(`video/${f}.mp4`,'Save video')}</div></article>`;
+$('V').innerHTML=film('coming-soon-dadar-reel','Coming soon to Dadar','A reel of 11 seconds, with music and sounds.')+film('viinkar-outro','Outro','Put it at the end of every reel. It has sounds, but no music.')+`<article class="cover">${pic('t/video/coming-soon-dadar-cover.webp','video/coming-soon-dadar-cover.png','Cover of the Dadar reel','','',9,16)}<div class="cap"><h3>Cover of the reel</h3><p>For your profile grid.</p>${save('video/coming-soon-dadar-cover.png')}</div></article><article class="how"><h3>How to post the reel</h3><ol><li>Save the video and the cover on your phone.</li><li>In Instagram, tap + and Reel, and pick the video. The music is already in it.</li><li>Tap Edit cover and choose the cover picture.</li><li>Paste the caption.</li></ol><button data-copy="reel">Copy the caption</button></article>`;
+/* one film at a time, because they have sound. Some phones refuse to play straight from the link: then the whole film is fetched first */
+document.querySelectorAll('video').forEach((v,_,all)=>{
+ v.addEventListener('play',()=>all.forEach(o=>o===v||o.pause()));
+ v.addEventListener('error',async()=>{if(v.src.startsWith('blob:'))return;tell('One moment, the video is loading.');try{v.src=URL.createObjectURL(await load(v.src));await v.play().catch(()=>tell('The video is ready. Tap play once more.'))}catch{tell('The video did not load. Check your internet and try again.')}});
+});
 
 fill('A',[['1-big-package-sticker','One big sticker','Fills the whole A4 page.'],['2-package-sticker-with-address','With space for the address','Fills the whole A4 page.'],['3-round-stickers','12 round stickers','60 mm each, to cut out.'],['4-small-stickers','8 small stickers','92 × 64 mm each, to cut out.']],
  ([n,name,use])=>`<article>${pic(`files/print-at-home/pictures/${n}.png`,`print-at-home/pictures/${n}.png`,name,`viinkar-${n.slice(2)}.png`,'',2.1,2.97)}<div class="cap"><h3>${name}</h3><p>${use}</p></div>${save(`print-at-home/${n}.pdf`,'Save PDF',`viinkar-${n.slice(2)}.pdf`)}</article>`);
@@ -138,6 +141,24 @@ async function keep(b){
   else if(e.name!=='AbortError') tell('The file did not load. Check your internet and try again.');
  }finally{busy=false}
 }
+/* Chrome and Edge on a computer can put everything straight into a folder that the person picks: no zip, nothing to extract.
+   Files of the same name are replaced by the new ones, everything else in the folder stays as it is */
+$('into').hidden=!(window.showDirectoryPicker&&matchMedia('(hover:hover) and (pointer:fine)').matches);
+async function intoFolder(b){
+ if(busy) return; busy=true; const was=b.textContent;
+ try{
+  const picked=await showDirectoryPicker({id:'viinkar',mode:'readwrite',startIn:'desktop'}), top=await picked.getDirectoryHandle('viinkar-branding',{create:true}), dirs=new Map([['',top]]);
+  b.textContent='One moment…'; const list=JSON.parse(await(await load('files.json')).text()); let next=0,done=0,stop;
+  const dir=async p=>{if(!dirs.has(p)){const k=p.lastIndexOf('/');dirs.set(p,dir(p.slice(0,Math.max(k,0))).then(d=>d.getDirectoryHandle(p.slice(k+1),{create:true})))} return dirs.get(p)};
+  await Promise.all(Array.from({length:6},async()=>{while(!stop&&next<list.length)try{
+   const path=list[next++],k=path.lastIndexOf('/'),data=await load('files/'+path),to=await(await(await dir(path.slice(0,Math.max(k,0)))).getFileHandle(path.slice(k+1),{create:true})).createWritable();
+   await to.write(data); await to.close(); b.textContent=`${++done} of ${list.length}`}catch(e){stop=1;throw e}}));
+  tell(`Done. Everything is in ${picked.name}, in the folder viinkar-branding.`);
+ }catch(e){
+  if(e.name==='AbortError') return;
+  tell(e.code==='fetch'||e instanceof TypeError?'The files did not load. Check your internet and try again.':e.name==='NotAllowedError'?'Your browser needs your OK for this folder. Press the button again and allow it.':'That folder did not work. Pick another one, or press Save everything.');
+ }finally{busy=false;b.textContent=was}
+}
 /* both */
 /* every file in one zip, made here in the page: the pictures and films are packed small already, so they only need to be put together */
 const table=[...Array(256).keys()].map(n=>{for(let k=8;k--;)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
@@ -171,6 +192,9 @@ async function copy(b,text,el){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'); if(!b) return; const s=b.dataset;
  if(b.id==='all') everything(b);
+/* website */
+ else if(b.id==='into') intoFolder(b);
+/* both */
  else if(s.dot) dress(b.closest('article'),+s.dot);
  else if(s.look) over(+s.look);
  else if(s.save) keep(b);

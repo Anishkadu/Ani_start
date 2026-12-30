@@ -1,4 +1,4 @@
-"""The films in vinkar-logo/branding/video:  python3 build_film.py [reel] [outro] [cover]     (needs ffmpeg, and node with playwright)"""
+"""The films in vinkar-logo/branding/video:  python3 build_film.py [reel] [outro] [cover]     (needs ffmpeg, node with playwright, and for the sound what build_sound.py says)"""
 import json, shutil, subprocess, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 from film_parts import *
@@ -25,8 +25,9 @@ def main(want=('reel','outro')):
         for i,p in enumerate(part): todo.append(([f'{raw}/{k+j:05d}.png' for j in range(len(p))],f'{d}/{i:05d}.png')); k+=len(p)
         with ProcessPoolExecutor(4) as pool: list(pool.map(blend,todo,chunksize=4))
         name=dict(reel='coming-soon-dadar-reel',outro='viinkar-outro')[film]
-        subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate',str(FPS),'-i',d+'/%05d.png','-f','lavfi','-i','anullsrc=channel_layout=stereo:sample_rate=48000','-shortest','-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p','-c:v','libx264','-preset','slow','-crf','14','-profile:v','high','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','128k','-movflags','+faststart',f'{VIDEO}/{name}.mp4'],check=True)
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate',str(FPS),'-i',d+'/%05d.png','-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p','-c:v','libx264','-preset','slow','-crf','14','-profile:v','high','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',f'{VIDEO}/{name}.mp4'],check=True)
         print(film,n,'pictures')
+    import build_sound; build_sound.main(VIDEO,want)
 def stills():
     """the cover of the reel and the same picture as a post: the reel at 6.4 seconds"""
     from PIL import Image

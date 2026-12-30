@@ -70,7 +70,7 @@ def board():
     def tile_(x,y,wd,ht,color,inner=''): return f'<div style="position:absolute;left:{n1(x)}px;top:{n1(y)}px;width:{n1(wd)}px;height:{n1(ht)}px;border-radius:26px;overflow:hidden;background:{color}">{inner}</div>'
     mid=lambda name,wd,W_,H_,**k:at((W_-wd)/2,(H_-ratio(name)*wd)/2,logo(name,wd,**k))
     w3,w2=3*c+2*g,2*c+g; y=m; a=334
-    o+=tile_(X(0),y,w3,a,LILAC,mid('viinkar-logo',600,w3,a))+tile_(X(3),y,c,a,VIOLET,mid('viinkar-vi',176,c,a,ink=WHITE,pink=ROSE)); y+=a+g; a=250
+    o+=tile_(X(0),y,w3,a,LILAC,mid('viinkar-logo',600,w3,a))+tile_(X(3),y,c,a,VIOLET,mid('viinkar-vi',190,c,a,ink=WHITE,pink=ROSE)); y+=a+g; a=250
     o+=tile_(X(0),y,c,a,PINK,at(c/2-105,a/2-105,mini(sticker(),.42,'50%')))+tile_(X(1),y,w2,a,WHITE,mid('viinkar-marathi',404,w2,a))+tile_(X(3),y,c,a,LILAC,art(c,a,defs()+patch(c,a,41,x0=c/2))); y+=a+g; a=352
     f=lay(thanks_front(),326,150,.238,-4)+lay(tag_front(BUTTER),86,222,.29,8,'11px')+layer(w2,a,yarn('M100 112C98 66 66 22 14 -8',5))+layer(w2,a,ball(452,312,44,PINK,8,LILAC)+yarn('M411 327C366 356 316 306 214 362',5))
     o+=tile_(X(0),y,w2,a,BUTTER,f)
@@ -79,6 +79,6 @@ def board():
     names=[('Lilac',LILAC,VIOLET),('Violet',VIOLET,WHITE),('Hot pink',PINK,WHITE),('Butter',BUTTER,VIOLET),('White',WHITE,VIOLET)]; s=(w-2*m-4*g)/5
     for i,(n,col,t) in enumerate(names): o+=tile_(m+i*(s+g),y,s,a,col,T(18,a-68,s,f'<b>{n}</b><br>{col}',19,t,500,1.28))
     y+=a+g; a=h-m-y; d=(w-2*m-5*g)/6
-    for i in range(6): p=cover(i); o+=tile_(m+i*(d+g),y,d,a,p['bg'],at((d-92)/2,(a-92)/2,icon(COVERS[i][0],92,COVERS[i][3],COVERS[i][4],12)))
+    for i in range(6): p=cover(i); o+=tile_(m+i*(d+g),y,d,a,p['bg'],icon_at(COVERS[i][0],92,d/2,a/2,COVERS[i][3],COVERS[i][4],12))
     return page_(w,h,bg,o)
 def phone_test(): return page_(1500,1350,PINK,at(60,60,phone())+at(540,0,mini(post_frame(photo_bag()),.42)+'<br>'+mini(post_frame(photo_flowers()),.42)))

@@ -4,14 +4,13 @@ In विinkar the tip of the hook is also the dot of the i.
 
 Run: python3 build_final.py, then node export_png.js ../../final   (SVG and PNG files in vinkar-logo/final)"""
 import os
-from shapely import minimum_bounding_circle, minimum_bounding_radius
 import letters as L
 from letters import *
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(os.path.dirname(os.path.dirname(HERE)),'final')
 R,HIDE,GAPL,BY=222,52,62,290       # ball radius, part tucked behind the upright, white next to ि, height of the ball's centre
 T,W=36,20                          # thickness of hook and thread
 TAG=('handmade with love',86,18)   # line under the name: words, letter height, thickness
-LILAC,VIOLET,PINK='#DCCBFF','#4F20BC','#FF3385'
+LILAC,VIOLET,PINK,BUTTER='#DCCBFF','#4F20BC','#FF3385','#FFD45C'
 NIGHT,WHITE,ROSE='#3A1490','#FFFFFF','#FF8FC1'                 # for dark backgrounds
 
 # ---------- वि
@@ -65,35 +64,48 @@ def marathi(tag=True):
     v=Vi(); x=v.end; g=[]
     for f,s in((nna_,112),(ka_,84),(ra_,74)): q,adv=f(); x+=s; g.append(move(q,x)); x+=adv
     return finish(v,g,hook(-70,x+20,t=T),x+86,tag,1040,dict(a=745,flat=980,h=136))
+OUT_BY=110                         # the short mark: how far the head of the hook stands beyond the letter
+def middle_hook(v): return hook(-OUT_BY-66,v.end+OUT_BY,t=T+2)                      # sticks out by the same length on both sides, so the letter is in the middle of its own box
 def short():
     """वि alone: the profile picture and every very small place"""
-    v=Vi(); return Logo(v,soften(union(*v.ink),5,4),sub(v.disc,v.lines),hook(-70,v.end+128,t=T+2))
-CX,CY,RING=396,436,672
+    v=Vi(); return Logo(v,soften(union(*v.ink),5,4),sub(v.disc,v.lines),middle_hook(v))
+def in_circle(l,size=1080,share=.82):
+    """scale and middle for a square that apps cut into a circle: the letter stands exactly in the middle, with free space all around"""
+    g=union(*[p for p,_ in l.colour()]); x=l.v.end/2; q=np.array(g.convex_hull.exterior.coords); far=lambda y:np.hypot(q[:,0]-x,q[:,1]-y).max()
+    y=(min(np.arange(300,601,1.),key=far)+(g.bounds[1]+g.bounds[3])/2)/2          # half way between the middle of the circle around it and the middle of its height: looks right in a circle and in a square
+    return dict(size=(size,size),k=size/2*share/far(y),centre=(x,y))
+CY,RING=428,672
 def monogram(w=26):
-    """the badge: वि with the yarn unwinding from the ball and running once round the letter"""
-    v=Vi(); q=lambda t:(CX+RING*math.cos(t),CY+RING*math.sin(t)); rim,p,d,c=v.leave(178,w); u,z=math.radians(-20),math.radians(234)
+    """the badge: वि in the middle, with the yarn unwinding from the ball and running once round the letter"""
+    v=Vi(); cx=v.end/2; q=lambda t:(cx+RING*math.cos(t),CY+RING*math.sin(t)); rim,p,d,c=v.leave(184,w); u,z=math.radians(-28),math.radians(234)
     path=rim+bridge(p,d,c,q(u),(-math.sin(u),math.cos(u)),1/RING,16)[1:]+trace(q,u,z,14)[1:]
-    return Logo(v,soften(union(*v.ink),5,4),v.yarn(path,w),hook(-70,v.end+140,t=T+2))
+    return Logo(v,soften(union(*v.ink),5,4),v.yarn(path,w),middle_hook(v))
+def ring_in_circle(l,size=1080,share=.86): return dict(size=(size,size),k=size/2*share/(RING+13),centre=(l.v.end/2,CY))
 
 # ---------- files
-def draw(layers,k,ox,oy): return ''.join(f'<path fill="{c}" d="{svg(p,k,ox,oy)}"/>' for p,c in layers)
+_paths={}
+def path(p,*a):
+    """the same outline is written on many grounds: worked out once"""
+    key=(p.wkb,*a)
+    if key not in _paths: _paths[key]=svg(p,*a)
+    return _paths[key]
+def draw(layers,k,ox,oy): return ''.join(f'<path fill="{c}" d="{path(p,k,ox,oy)}"/>' for p,c in layers)
 def bounds(layers): return union(*[p for p,_ in layers]).bounds
 def page(name,title,layers,k=.5,margin=40,bg=None,size=None,centre=None):
     """write one SVG; without `size` the page fits the drawing, otherwise the drawing is centred on it"""
     x0,y0,x1,y1=bounds(layers); w,h=size or(round((x1-x0)*k+2*margin),round((y1-y0)*k+2*margin)); cx,cy=centre or((x0+x1)/2,(y0+y1)/2)
     back=f'<rect width="{w}" height="{h}" fill="{bg}"/>' if bg else ''
     open(os.path.join(OUT,name+'.svg'),'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{title}"><title>{title}</title>{back}{draw(layers,k,w/2-cx*k,h/2+cy*k)}</svg>\n')
+# grounds: name, colour, and the colours of the logo on it (one colour alone: the drawing for one-colour printing)
+ON=(('on-lilac',LILAC,(VIOLET,PINK)),('on-violet',VIOLET,(WHITE,ROSE)),('on-pink',PINK,(WHITE,)),('on-butter',BUTTER,(VIOLET,PINK)),('on-white',WHITE,(VIOLET,PINK)),('black-on-white',WHITE,('#000',)))
+CLEAR=(('',(VIOLET,PINK)),('-for-dark',(WHITE,ROSE)),('-black',('#000',)),('-white',(WHITE,)))                 # without a ground
 def main():
-    os.makedirs(OUT,exist_ok=True); A,N,M,B='विinkar, handmade with love','विinkar','वि','विणकर, handmade with love'
-    a,n,m,b,s,o=vinkar(),vinkar(False),monogram(),marathi(),short(),marathi(False)
-    page('viinkar-logo-lilac',A,a.colour(),bg=LILAC,size=(1800,960)); page('viinkar-logo',A,a.colour()); page('viinkar-logo-no-tagline',N,n.colour())
-    page('viinkar-logo-dark',A,a.colour(WHITE,ROSE),bg=NIGHT,size=(1800,960)); page('viinkar-logo-black',A,a.solid('#000')); page('viinkar-logo-white',A,a.solid(WHITE))
-    g=union(*[p for p,_ in s.colour()]); c=minimum_bounding_circle(g).centroid; k=540*.82/minimum_bounding_radius(g)      # centred for the round crop
-    page('viinkar-profile-picture',M,s.colour(),k=k,bg=LILAC,size=(1080,1080),centre=(c.x,c.y))
-    page('viinkar-vi',M,s.colour()); page('viinkar-vi-black',M,s.solid('#000')); page('viinkar-vi-white',M,s.solid(WHITE))
-    page('viinkar-monogram',M,m.colour()); page('viinkar-monogram-black',M,m.solid('#000')); page('viinkar-monogram-white',M,m.solid(WHITE))
-    page('viinkar-marathi-lilac',B,b.colour(),bg=LILAC,size=(1800,1020),k=.56); page('viinkar-marathi',B,b.colour())
-    page('viinkar-marathi-white-background',B,b.colour(),bg=WHITE,size=(1800,1020),k=.56); page('viinkar-logo-white-background',A,a.colour(),bg=WHITE,size=(1800,960))
-    for x,t,l in(('logo',A,a),('marathi',B,b),('vi',M,s)): page(f'viinkar-{x}-for-dark',t,l.colour(WHITE,ROSE))      # see-through, for violet and other dark grounds
-    page('viinkar-marathi-no-tagline','विणकर',o.colour()); page('viinkar-marathi-black',B,b.solid('#000')); page('viinkar-marathi-white',B,b.solid(WHITE))
+    os.makedirs(os.path.join(OUT,'on-colour'),exist_ok=True); A,N,M,B='विinkar, handmade with love','विinkar','वि','विणकर, handmade with love'; s,m=short(),monogram()
+    paint=lambda l,c:l.colour(*c) if len(c)>1 else l.solid(*c); wide=dict(size=(1800,960)); marathi_=dict(wide,k=.54); tall=dict(size=(1800,1020),k=.56)
+    for n,t,l,how in(('logo',A,vinkar(),wide),('logo-no-tagline',N,vinkar(False),wide),('marathi',B,marathi(),marathi_),('marathi-no-tagline','विणकर',marathi(False),marathi_),('vi',M,s,in_circle(s)),('monogram',M,m,ring_in_circle(m))):
+        for v,c in CLEAR: page(f'viinkar-{n}{v}',t,paint(l,c))
+        for g,bg,c in ON: page(f'on-colour/viinkar-{n}-{g}',t,paint(l,c),bg=bg,**how)
+        if n=='logo': page('viinkar-logo-lilac',t,l.colour(),bg=LILAC,**how); page('viinkar-logo-white-background',t,l.colour(),bg=WHITE,**how); page('viinkar-logo-dark',t,l.colour(WHITE,ROSE),bg=NIGHT,**how)
+        if n=='marathi': page('viinkar-marathi-lilac',t,l.colour(),bg=LILAC,**tall); page('viinkar-marathi-white-background',t,l.colour(),bg=WHITE,**tall)
+        if n=='vi': page('viinkar-profile-picture',t,l.colour(),bg=LILAC,**how)
 if __name__=='__main__': main()

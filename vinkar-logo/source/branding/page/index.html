@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Rozha+One&display=swap">
 <style>
-:root{--lilac:#DCCBFF;--violet:#4F20BC;--pink:#FF3385;--butter:#FFD45C;--rose:#FF8FC1;--night:#3A1490}
+:root{--lilac:#DCCBFF;--violet:#4F20BC;--pink:#FF3385;--butter:#FFD45C;--rose:#FF8FC1;--night:#3A1490;--clear:repeating-conic-gradient(#ece5fa 0 25%,#fff 0 50%) 0 0/22px 22px;--clear-dark:repeating-conic-gradient(#3a1490 0 25%,#2d0f75 0 50%) 0 0/22px 22px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;color-scheme:light;background:#fff;color:var(--violet);font:500 17px/1.5 'Baloo 2',system-ui,sans-serif;overflow-x:clip}
@@ -49,10 +49,12 @@ header .row{justify-content:center;padding:0 16px}
 
 #L{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}
 #L article{grid-column:span 2}#L .s{grid-column:span 1}
-#L .pic{display:grid;grid-template-rows:minmax(0,1fr);border-radius:28px;padding:24px;height:clamp(200px,24vw,300px)}
-#L .s .pic{height:clamp(170px,20vw,240px);padding:18px}
-#L img{height:100%;width:100%;object-fit:contain}
-@media(min-width:900px){#L{grid-template-columns:repeat(12,minmax(0,1fr));gap:44px 24px}#L .s{grid-column:span 3}#L .m{grid-column:span 5}#L .l{grid-column:span 7}#L .l .pic,#L .m .pic{padding:32px 48px}}
+#L .pic img{width:100%;border-radius:clamp(18px,2.4vw,28px);box-shadow:0 0 0 2px var(--lilac)}
+.dots{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0 10px -5px}
+.dots button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+.dots button::before{content:"";width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,var(--i) 0 26%,var(--g) 30%);box-shadow:0 0 0 2px var(--lilac)}
+.dots button[aria-pressed=true]::before{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--violet)}
+@media(min-width:900px){#L{grid-template-columns:repeat(12,minmax(0,1fr));gap:44px 24px}#L .s{grid-column:span 3}#L .l{grid-column:span 6}}
 
 .insta{display:grid;gap:40px}
 .insta>img{width:min(300px,78vw);margin:0 auto}
@@ -99,7 +101,7 @@ header .row{justify-content:center;padding:0 16px}
 #P{--mm:min(2.3px,(100vw - 32px)/148);display:flex;flex-wrap:wrap;gap:44px clamp(32px,5vw,64px);align-items:flex-end;margin-top:36px}
 #P .row{align-items:flex-end;gap:16px}
 #P .pic{width:calc(var(--w)*var(--mm))}
-#P .pic img{filter:drop-shadow(0 6px 10px #7a4a0055)}
+#P .pic img{border-radius:var(--r);filter:drop-shadow(0 6px 10px #7a4a0055)}
 
 #C{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #C button{border:0;border-radius:0;min-height:176px;padding:20px 16px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;font-weight:500;line-height:1.45}
@@ -116,10 +118,10 @@ header .row{justify-content:center;padding:0 16px}
 .switch{display:inline-flex;background:#fff;border:2px solid var(--violet);border-radius:24px;padding:3px;margin-bottom:24px}
 .switch button{border:0;background:none;color:var(--violet)}.switch button[aria-pressed=true]{background:var(--violet);color:#fff}
 #W{--n:2}#D{--n:3}
-.lay .pic{display:grid;place-items:center;background:var(--lilac);border-radius:20px;padding:12px}
-.lay.dark .pic{background:var(--violet)}
-#W .pic{aspect-ratio:3/2}#W .pic img{border-radius:0;height:100%;object-fit:contain}
-@media(min-width:760px){#W{--n:3}#D{--n:5}#W .pic{padding:24px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.chips button{background:none;color:inherit}.chips button[aria-pressed=true]{background:var(--violet);color:#fff}
+.lay .pic{display:grid;place-items:center;border-radius:20px;overflow:hidden}.lay .pic img{border-radius:0;height:auto}
+#W .pic{aspect-ratio:3/2}#W .pic img{width:79.7%}#D .pic{aspect-ratio:1}#D .pic img{width:70.4%}      /* the same free space around as in the saved picture */
+@media(min-width:760px){#W{--n:3}#D{--n:5}}
 @media(min-width:1100px){#D{--n:10}}
 
 .fonts{display:grid;gap:40px}
@@ -168,7 +170,7 @@ html{scroll-behavior:smooth}}
 
 <section id="logos"><div>
   <h2>Logos</h2>
-  <p class="intro">The pictures have no background, so they sit on any colour. If a printer asks for “vector”, send the SVG.</p>
+  <p class="intro">Tap a colour, then Save. You get the picture exactly as you see it. If a printer asks for “vector”, send the SVG.</p>
   <div id="L"></div>
 </div></section>
 
@@ -226,8 +228,8 @@ html{scroll-behavior:smooth}}
 
 <section id="overlays"><div>
   <h2>Words and drawings</h2>
-  <p class="intro">See-through pictures to lay over a photo or a story.</p>
-  <div class="switch" role="group" aria-label="What they go on"><button id="light" aria-pressed="true">For light photos</button><button id="dark" aria-pressed="false">For dark photos</button></div>
+  <p class="intro">Save gives you the picture exactly as you see it. Choose “No background” to lay it over a photo or a story.</p>
+  <div class="chips" role="group" aria-label="Background" id="K"></div>
   <div class="grid lay" id="W"></div>
   <div class="grid lay" id="D" style="margin-bottom:0"></div>
 </div></section>

@@ -24,7 +24,7 @@ def g_idea():
 def g_logos():
     o=title('Your logos',WHITE)
     o+=box_(M,214,890,340,LILAC,mid('viinkar-logo',640,890,340))+cap(M,568,890,'Main logo','Use this one first: parcels, tags, your website, a shop sign.',WHITE,LILAC)
-    a=[('viinkar-marathi',WHITE,300,'Marathi logo','For Marathi posts and festivals.'),('viinkar-vi',BUTTER,158,'Short logo','Profile picture, sticker, label.'),
+    a=[('viinkar-marathi',WHITE,300,'Marathi logo','For Marathi posts and festivals.'),('viinkar-vi',BUTTER,172,'Short logo','Profile picture, sticker, label.'),
        ('viinkar-logo-no-tagline',LILAC,310,'Without the tagline','For small prints.'),('viinkar-monogram',WHITE,200,'वि in a ring','For a rubber stamp or a seal.')]
     for i,(n,c,wd,name,use) in enumerate(a):
         x=M+(i%2)*455; y=686+(i//2)*370; o+=box_(x,y,435,250,c,mid(n,wd,435,250))+cap(x,y+262,435,name,use,WHITE,LILAC,28)
@@ -35,7 +35,7 @@ def g_room():
     d+=''.join(ball(x,y,q,'#C3A6FF') for x,y in((x0-q,h/2),(x0+lw+q,h/2),(w/2,y0-q),(w/2,y0+lh+q)))
     o+=box_(M,214,w,h,LILAC,art(w,h,d)+at(x0,y0,logo('viinkar-logo',lw)))+T(M,652,890,'Keep one ball of yarn free on every side.',32,VIOLET,500,1.3)
     o+=T(M,740,890,'Not smaller than this',52,VIOLET,lh=1.1,head=True)
-    for x,n,wd,t in((M,'viinkar-logo',125,'25 mm<br>or 120 px wide'),(M+310,'viinkar-logo-no-tagline',75,'15 mm<br>or 70 px wide'),(M+620,'viinkar-vi',40,'8 mm<br>or 24 px wide')): k=ratio(n)*wd; o+=at(x,880-k,logo(n,wd))+T(x,894,280,t,28,VIOLET,500,1.25)
+    for x,n,wd,t in((M,'viinkar-logo',125,'25 mm<br>or 120 px wide'),(M+310,'viinkar-logo-no-tagline',75,'15 mm<br>or 70 px wide'),(M+620,'viinkar-vi',44,'8 mm<br>or 24 px wide')): k=ratio(n)*wd; o+=at(x,880-k,logo(n,wd))+T(x,894,280,t,28,VIOLET,500,1.25)
     o+=T(M,1010,890,'Backgrounds that work',52,VIOLET,lh=1.1,head=True); tw,th=283,150
     for i,(bg,ink,pk) in enumerate(((LILAC,VIOLET,PINK),(WHITE,VIOLET,PINK),(BUTTER,VIOLET,PINK),(VIOLET,WHITE,ROSE),(PINK,WHITE,WHITE),(WHITE,'#000','#000'))):
         x=M+(i%3)*(tw+20.5); y=1088+(i//3)*(th+18); o+=box_(x,y,tw,th,bg,mid('viinkar-logo-no-tagline',196,tw,th,ink=ink,pink=pk),22)+(f'<div style="position:absolute;left:{n1(x)}px;top:{y}px;width:{tw-6}px;height:{th-6}px;border:3px solid {LILAC};border-radius:22px"></div>' if bg==WHITE else '')
@@ -104,10 +104,10 @@ def g_dont():
     for i,(n,bg,s) in enumerate(a):
         x=M+(i%2)*455; y=222+(i//2)*392; o+=box_(x,y,w,h,bg,s)+at(x+4,y+h+18,picture(44,44,f'<path d="M8 8L36 36M36 8L8 36" stroke="{PINK}" stroke-width="8" stroke-linecap="round" fill="none"/>'))+T(x+60,y+h+16,380,n,33,VIOLET,600,1.4)
     return page_(GW,GH,LILAC,o)
-FILES=[('logos',(('On a photo or a light colour','viinkar-logo.png'),('On violet or another dark colour','viinkar-logo-for-dark.png'),('In Marathi','viinkar-marathi.png'),('For a rubber stamp','viinkar-monogram-black.png'),('The printer asks for “vector”','the svg folder'))),
+FILES=[('logos',(('With the colour behind it','viinkar-logo-on-lilac.png, on-violet, on-pink …'),('In Marathi','viinkar-marathi-on-butter.png, on-lilac …'),('For a rubber stamp','viinkar-monogram-black-on-white.png'),('To lay over a photo','the no-background folder'),('The printer asks for “vector”','the svg folder'))),
        ('instagram',(('Profile picture, posts, frame, story, covers',''),('The posts in English','the in-english folder'),('New, Coming soon, Offer and more','the announcements folder'))),('video',(('Dadar reel, its cover, and the outro for every reel',''),)),
        ('print',(('PDFs for the printer, to send as they are',''),)),('print-at-home',(('A4 stickers for parcels, for your own printer',''),)),
-       ('pattern',(('Wrapping paper and fabric','granny-pattern.png'),)),('words, icons',(('See-through pictures to lay over a post',''),)),('fonts',(('To install, or to upload in your design app',''),)),('viinkar-texts',(('Bio, captions and messages to copy',''),))]
+       ('pattern',(('Wrapping paper and fabric','granny-pattern.png'),)),('words, icons',(('On lilac, on violet, or without a background',''),)),('fonts',(('To install, or to upload in your design app',''),)),('viinkar-texts',(('Bio, captions and messages to copy',''),))]
 def g_files():
     o=title('Which file do I need?',size=84); y=206
     for n,(name,rows) in enumerate(FILES):

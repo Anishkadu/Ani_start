@@ -20,8 +20,8 @@ def main():
     for f in('index.html','page.js'): shutil.copy(os.path.join(PAGE,f),OUT)
     shutil.copytree(B,os.path.join(OUT,'files'),dirs_exist_ok=True); names=sorted(os.path.relpath(os.path.join(a,f),B) for a,_,fs in os.walk(B) for f in fs)
     json.dump(names,open(os.path.join(OUT,'files.json'),'w'),indent=0); open(os.path.join(OUT,'texts.js'),'w').write(''.join(f'window.{n}={json.dumps(l,ensure_ascii=False)};\n' for n,l in(('TEXTS',guide.TEXTS),('POSTS',guide.POSTS))))
-    for d,w in(('instagram',540),('print/pictures',700)):
-        for f in glob.glob(f'{B}/{d}/**/*.png',recursive=True):
+    for d,w in(('instagram/**',540),('print/pictures',700),('logos',1200)):
+        for f in glob.glob(f'{B}/{d}/*.png',recursive=True):
             r=os.path.relpath(f,B)[:-4]
             if 'wrapping' not in r and 'highlights' not in r: jobs.append((f,f'{OUT}/t/{r}.webp',w,None))
     edge('edge.svg',False); edge('edge-violet.svg',True)

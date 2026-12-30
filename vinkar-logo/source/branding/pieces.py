@@ -10,6 +10,7 @@ def T(x,y,w,txt,size,c=VIOLET,weight=500,lh=1.3,align='left',head=False,extra=''
 def at(x,y,html,extra=''): return f'<div style="position:absolute;left:{n1(x)}px;top:{n1(y)}px;{extra}">{html}</div>'
 def art(w,h,body,extra=''): return f'<div style="position:absolute;left:0;top:0;{extra}">{picture(w,h,body)}</div>'
 def page_(w,h,bg,html): return dict(w=w,h=h,bg=bg,html=html)
+def icon_at(name,size,x,y,*a): mx,my=icon_middle(name); return at(x-mx*size/200,y-my*size/200,icon(name,size,*a))       # x,y = where its middle goes
 # How to reach the shop. This project is public on GitHub, so the phone number and the email are not in it: build_mine.py puts them in
 CONTACT=dict(insta='vinkar.handmadewithlove',phone='[WhatsApp number]',wa='https://wa.me/[number]',mail='[email]')
 if os.environ.get('CONTACT'): CONTACT.update(json.load(open(os.environ['CONTACT'])))
@@ -33,8 +34,8 @@ def post_meaning(en=False):
 def post_look(en=False):
     line=lambda d,x,y:f'<path d="{d}" fill="none" stroke="{VIOLET}" stroke-width="5" stroke-linecap="round"/><circle cx="{x}" cy="{y}" r="10" fill="{VIOLET}"/>'
     a,hook_,yarn_,b=('Look closer','a crochet hook','a ball of yarn','Together they spell वि,<br>the first letter of our name.') if en else ('नीट बघा!','क्रोशाची सुई','लोकरीचा गोळा','दोन्ही मिळून होतो वि,<br>आमच्या नावाचं पहिलं अक्षर.')
-    return page_(W,H,BUTTER,(T(90,84,900,a,132,VIOLET,lh=1,head=True) if en else T(88,56,900,a,166,VIOLET,lh=1.15,head=True))+at(170,326,logo('viinkar-vi',690))
-        +art(W,H,line('M842 536C884 482 890 420 862 366',842,536)+line('M520 902C530 1010 590 1066 668 1076',520,902))
+    return page_(W,H,BUTTER,(T(90,84,900,a,132,VIOLET,lh=1,head=True) if en else T(88,56,900,a,166,VIOLET,lh=1.15,head=True))+at(90,326,logo('viinkar-vi',756))
+        +art(W,H,line('M829 536C876 482 886 420 862 366',829,536)+line('M520 902C530 1010 590 1066 668 1076',520,902))
         +T(640,296 if en else 288,370,hook_,50 if en else 54,VIOLET,600,1.1 if en else 1.25,'center')+T(686,1048 if en else 1042,330,yarn_,50 if en else 54,VIOLET,600,1.1 if en else 1.25)
         +T(90,1168 if en else 1164,900,b,48 if en else 50,VIOLET,500,1.25 if en else 1.3))
 CARE=[('care','Wash it by hand','in cool water.'),('wring','Press the water out.','Don’t wring it.'),('flat','Dry it flat,','in the shade.'),('hang','Fold it away.','Hanging stretches it.')]
@@ -63,7 +64,7 @@ def post_word(i):
 COVERS_MR=['नवीन','दुकान','ऑर्डर','प्रेम','निगा','विणकाम']          # the names to type under the covers in Instagram
 COVERS=[('new','New',LILAC,VIOLET,PINK),('shop','Shop',PINK,WHITE,WHITE),('order','Orders',VIOLET,WHITE,BUTTER),('love','Love',BUTTER,PINK,PINK),('care','Care',LILAC,VIOLET,PINK),('make','Making',VIOLET,LILAC,PINK)]
 def cover(i):
-    ic,_,bg,c,c2=COVERS[i]; return page_(1080,1920,bg,at(540-240,960-240,icon(ic,480,c,c2,11)))
+    ic,_,bg,c,c2=COVERS[i]; return page_(1080,1920,bg,icon_at(ic,480,540,960,c,c2,11))
 def profile(): return page_(1080,1080,LILAC,at(0,0,re.sub(r'<title>.*?</title>|<rect[^>]*/>','',open(os.path.join(ROOT,'final','viinkar-profile-picture.svg')).read())))
 POSTS_=[('post-1-logo',post_logo),('post-2-meaning',post_meaning),('post-3-look-closer',post_look),('post-4-care',post_care)]
 INSTAGRAM=dict([('profile-picture',profile),*POSTS_,*[('in-english/'+n,functools.partial(f,True)) for n,f in POSTS_],('photo-frame',post_frame),('story',story)]+[('announcements/'+w[1].replace(' ','-'),functools.partial(post_word,i)) for i,w in enumerate(WORDS)]+[(f'highlights/{COVERS[i][1].lower()}',functools.partial(cover,i)) for i in range(6)])
@@ -88,7 +89,7 @@ def card_front():
     return page_(w,h,LILAC,full(w,h,edge(w,h,44.5,482,3))+at(145,205-k/2,logo('viinkar-logo',600)))
 def card_back():
     w,h=890,510; rows=''.join(at(354,172+i*62,icon(ic,40,ROSE,ROSE,14))+T(410,166+i*62,440,CONTACT[k],33,WHITE,500,'52px') for i,(ic,k) in enumerate((('wa','phone'),('insta','insta'),('mail','mail'))))
-    return page_(w,h,VIOLET,full(w,h,edge(w,h,44.5,482,3,2,True))+at(60,96,logo('viinkar-vi',232,WHITE,ROSE))+T(352,88,500,'Handmade crochet',52,WHITE,lh=1.1,head=True)+rows)
+    return page_(w,h,VIOLET,full(w,h,edge(w,h,44.5,482,3,2,True))+at(56,96,logo('viinkar-vi',254,WHITE,ROSE))+T(352,88,500,'Handmade crochet',52,WHITE,lh=1.1,head=True)+rows)
 def thanks_front():
     w,h=1480,1050; pic,H=fit(thanks(),1240,label='धन्यवाद, thank you')
     return page_(w,h,LILAC,full(w,h,edge(w,h,74,1002,4))+at(120,462-H/2,pic))
@@ -104,21 +105,21 @@ def sticker():
     beads=lambda R,n,r,f:''.join(f'<circle cx="{n1(c+R*math.cos(2*math.pi*i/n))}" cy="{n1(c+R*math.sin(2*math.pi*i/n))}" r="{r}" fill="{f}"/>' for i in range(n))
     hearts=''.join(icon('love',34,BUTTER,BUTTER,24,at=(c+s*211-17,c-17)) for s in(-1,1))
     body=f'<rect x="-30" y="-30" width="560" height="560" fill="{VIOLET}"/>{words}{hearts}'+beads(159,36,14.3,WHITE)+f'<circle cx="{c}" cy="{c}" r="159" fill="{WHITE}"/>'+beads(158,36,4.4,PINK)+f'<circle cx="{c}" cy="{c}" r="140" fill="{LILAC}"/>'
-    lw=188; k=ratio('viinkar-vi')*lw
-    return page_(500,500,VIOLET,full(500,500,body)+at(c-lw/2+4,c-k/2+2,logo('viinkar-vi',lw)))
+    lw=206; k=ratio('viinkar-vi')*lw
+    return page_(500,500,VIOLET,full(500,500,body)+at(c-lw/2,c-k/2+3,logo('viinkar-vi',lw)))
 def label_long():
     """60 x 25 mm, sewn flat"""
     k=ratio('viinkar-logo')*490; return page_(600,250,LILAC,at(55,125-k/2,logo('viinkar-logo',490)))
 def label_fold():
     """60 x 30 mm, folded down the middle like a book and sewn into a side seam: front at the right, back at the left, both the right way up"""
-    k=ratio('viinkar-vi')*196; g,wd=yarn_word('handmade',26,5,3.6); g2,w2=yarn_word('with love',26,5,3.6)
+    k=ratio('viinkar-vi')*215; g,wd=yarn_word('handmade',26,5,3.6); g2,w2=yarn_word('with love',26,5,3.6)
     txt=f'<path d="{svg(g,1,150-wd/2,146)}" fill="{WHITE}"/><path d="{svg(g2,1,150-w2/2,196)}" fill="{WHITE}"/>'
-    return page_(600,300,VIOLET,full(600,300,f'<rect x="300" y="-30" width="330" height="360" fill="{LILAC}"/>{txt}')+at(352+4,158-k/2,logo('viinkar-vi',196)))
+    return page_(600,300,VIOLET,full(600,300,f'<rect x="300" y="-30" width="330" height="360" fill="{LILAC}"/>{txt}')+at(450-215/2,158-k/2,logo('viinkar-vi',215)))
 def wrap(w=2100,h=2970,d=150): return page_(w,h,LILAC,full(w,h,defs()+f'<g transform="translate(-300 -300)">{patch(w+600,h+600,d,x0=w/2+300)}</g>'))
 def tile(): return page_(1080,1080,LILAC,art(1080,1080,defs()+patch(1080,1080,135)))
-# name: (pages, width mm, height mm, corner radius of the preview)
-PRINT={'hang-tag':([tag_front,tag_back],50,90,'36px'),'business-card':([card_front,card_back],89,51,'0'),'thank-you-card':([thanks_front,thanks_back],148,105,'0'),
-       'round-sticker':([sticker],50,50,'50%'),'sew-on-label':([label_long],60,25,'0'),'folded-label':([label_fold],60,30,'0'),'wrapping-paper-a4':([wrap],210,297,'0')}
+# name: (pages, width mm, height mm)
+PRINT={'hang-tag':([tag_front,tag_back],50,90),'business-card':([card_front,card_back],89,51),'thank-you-card':([thanks_front,thanks_back],148,105),
+       'round-sticker':([sticker],50,50),'sew-on-label':([label_long],60,25),'folded-label':([label_fold],60,30),'wrapping-paper-a4':([wrap],210,297)}
 
 # ================= A4 pages to print at home on sticker paper: 10 px = 1 mm, white margins that every printer can keep
 def yarn_text(s,xh,w,cx,y,c,track=.16): g,wd=yarn_word(s,xh,w,xh*track); return f'<path d="{svg(g,1,cx-wd/2,y)}" fill="{c}"/>'
@@ -150,7 +151,7 @@ def small(i):
     if i<2: lw=700; k=ratio('viinkar-logo')*lw; top=at((w-lw)/2,250-k/2,logo('viinkar-logo',lw,ink,pk))
     elif i==2: pic,k=fit(thanks(),720,ink,pk,label='धन्यवाद, thank you'); top=at((w-720)/2,250-k/2,pic)
     else:
-        lw=290; k=ratio('viinkar-vi')*lw; top=at(78,246-k/2,logo('viinkar-vi',lw,ink,pk)); rows=[]
+        lw=318; k=ratio('viinkar-vi')*lw; top=at(62,246-k/2,logo('viinkar-vi',lw,ink,pk)); rows=[]
         for j,s in enumerate(('tradition','in every','thread')): g,_=yarn_word(s,50,9.4,8); rows.append(f'<path d="{svg(g,1,436,170+j*108)}" fill="{WHITE}"/>')
         base+=''.join(rows)
     return page_(w,h,ground,art(w,h,base)+top)

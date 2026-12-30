@@ -3,18 +3,27 @@ const $=id=>document.getElementById(id), fill=(id,list,f)=>{$(id).innerHTML=list
 const save=(path,label='Save',as='',line=0)=>`<button${line?' class="line"':''} data-save="files/${path}"${as?` data-as="${as}"`:''}>${label}</button>`;
 /* a picture that opens large: small picture, the file itself, its name, name to save it under, ground behind it */
 const pic=(small,file,name,as='',ground='',w=4,h=5)=>`<button class="pic" data-big="files/${file}" data-as="${as}" data-t="${name}" data-g="${ground}"${ground?` style="background:${ground}"`:''} aria-label="${name}, see it large"><img src="${small}" width="${w*100}" height="${h*100}" loading="lazy" alt=""></button>`;
-const LILAC='#DCCBFF',VIOLET='#4F20BC',BUTTER='#FFD45C';
+const LILAC='#DCCBFF',VIOLET='#4F20BC',BUTTER='#FFD45C',PINK='#FF3385';
 
-fill('L',[
- ['logo',LILAC,'l','Main logo','Use this one first: parcels, website, shop sign.',1],
- ['logo-for-dark',VIOLET,'m','For dark colours','On violet, or on a dark photo.'],
- ['marathi-for-dark',VIOLET,'m','Marathi, for dark colours','On violet, or on a dark photo.'],
- ['marathi',BUTTER,'l','Marathi logo','For Marathi posts and festivals.',1],
- ['vi',LILAC,'s','Short logo','Stickers and labels.'],
- ['vi-for-dark',VIOLET,'s','Short, for dark','On violet.'],
- ['logo-no-tagline',BUTTER,'s','No tagline','For very small prints.'],
- ['monogram-black',LILAC,'s','Ring','For a rubber stamp.'],
-],([n,g,size,name,use,white])=>`<article class="${size}">${pic(`files/logos/svg/viinkar-${n}.svg`,`logos/viinkar-${n}.png`,name,'',g,16,7)}<div class="cap"><h3>${name}</h3><p>${use}</p><div class="row">${save(`logos/viinkar-${n}.png`)}${white?save(`logos/viinkar-${n}-white-background.png`,'On white','',1):''}${save(`logos/svg/viinkar-${n}.svg`,'SVG','',1)}</div></div></article>`);
+/* logos: one dot for every colour that can stand behind them. The picture shown is always the file that Save gives.
+   file ending, name of the colour, background, letters, the version of the logo that has these letters but no background */
+const GROUNDS=[['on-lilac','On lilac',LILAC,VIOLET,''],['on-violet','On violet',VIOLET,'#fff','-for-dark'],['on-pink','On pink',PINK,'#fff','-white'],['on-butter','On butter',BUTTER,VIOLET,''],['on-white','On white','#fff',VIOLET,''],['black-on-white','Black on white','#fff','#000','-black']];
+const dress=(card,k)=>{
+ const [ground,colour,,,clear]=GROUNDS[k],n=card.dataset.logo,f=`logos/viinkar-${n}-${ground}`,p=card.querySelector('.pic'),[own,svg,none]=card.querySelectorAll('[data-save]');
+ p.firstChild.src=`t/${f}.webp`; p.dataset.big=own.dataset.save=`files/${f}.png`; p.setAttribute('aria-label',`${p.dataset.t}, ${colour.toLowerCase()}, see it large`);
+ none.dataset.save=`files/logos/no-background/viinkar-${n}${clear}.png`; none.dataset.as=`viinkar-${n}${clear}-no-background.png`; svg.dataset.save=`files/logos/svg/viinkar-${n}${clear}.svg`;
+ card.querySelectorAll('[data-dot]').forEach((d,i)=>d.setAttribute('aria-pressed',i===k));
+};
+const LOGOS=[
+ ['logo',0,'Main logo','Use this one first: parcels, website, shop sign.',15,8],
+ ['marathi',3,'Marathi logo','For Marathi posts and festivals.',15,8],
+ ['vi',1,'Short logo','For profile pictures.',1,1],
+ ['monogram',2,'Ring','For a stamp or a seal.',1,1],
+ ['logo-no-tagline',3,'No tagline','For very small prints.',15,8],
+ ['marathi-no-tagline',0,'Marathi, no tagline','For very small prints.',15,8],
+];
+fill('L',LOGOS,([n,,name,use,w,h],i)=>`<article class="${i<2?'l':'s'}" data-logo="${n}">${pic('',`logos/viinkar-${n}-on-lilac.png`,name,'','',w,h)}<div class="cap"><h3>${name}</h3><p>${use}</p><div class="dots" role="group" aria-label="Colour behind it">${GROUNDS.map(([,colour,bg,ink],k)=>`<button data-dot="${k}" style="--g:${bg};--i:${ink}" aria-label="${colour}" title="${colour}"></button>`).join('')}</div><div class="row">${save('')}${save('','SVG','',1)}${save('','No background','',1)}</div></div></article>`);
+[...$('L').children].forEach((card,i)=>dress(card,LOGOS[i][1]));
 
 const item=(path,name,as,w,h,own)=>`<article>${pic(own?`files/${path}.png`:`t/${path}.webp`,`${path}.png`,name,as,'',w,h)}<p class="cap">${name}</p>${save(`${path}.png`,'Save',as)}</article>`;
 fill('O',[['profile-picture','Profile picture',1,1],['story','Story',9,16]],([n,name,w,h])=>item('instagram/'+n,name,`viinkar-${n}.png`,w,h));
@@ -49,11 +58,11 @@ fill('A',[['1-big-package-sticker','One big sticker','Fills the whole A4 page.']
 fill('P',[
  ['thank-you-card',148,105,'Thank-you card','148 × 105 mm (A6)',2],
  ['business-card',89,51,'Business card','89 × 51 mm, with your WhatsApp, Instagram and email',2],
- ['hang-tag',50,90,'Hang tag','50 × 90 mm, 5 mm hole',2],
- ['round-sticker',50,50,'Sticker','50 mm, round',1],
+ ['hang-tag',50,90,'Hang tag','50 × 90 mm, 5 mm hole',2,'calc(3.6*var(--mm))'],
+ ['round-sticker',50,50,'Sticker','50 mm, round',1,'50%'],
  ['sew-on-label',60,25,'Sewn label','60 × 25 mm',1],
  ['folded-label',60,30,'Folded label','60 × 30 mm, folded in half',1],
-],([n,w,h,name,size,sides])=>`<article><div class="row" style="--w:${w}">${(sides>1?['-front','-back']:['']).map(s=>pic(`t/print/pictures/${n}${s}.webp`,`print/pictures/${n}${s}.png`,name,`viinkar-${n}${s}.png`,'',w/10,h/10)).join('')}</div><div class="cap"><h3>${name}</h3><p>${size}</p>${save(`print/${n}.pdf`,'Save PDF',`viinkar-${n}.pdf`)}</div></article>`);
+],([n,w,h,name,size,sides,r=0])=>`<article><div class="row" style="--w:${w};--r:${r}">${(sides>1?['-front','-back']:['']).map(s=>pic(`t/print/pictures/${n}${s}.webp`,`print/pictures/${n}${s}.png`,name,`viinkar-${n}${s}.png`,'',w/10,h/10)).join('')}</div><div class="cap"><h3>${name}</h3><p>${size}</p>${save(`print/${n}.pdf`,'Save PDF',`viinkar-${n}.pdf`)}</div></article>`);
 
 const N='#3A1490';
 fill('C',[['Lilac',LILAC,'15 / 20 / 0 / 0',N],['Violet',VIOLET,'85 / 100 / 0 / 0','#fff'],['Hot pink','#FF3385','0 / 90 / 20 / 0','#fff'],['Butter',BUTTER,'0 / 15 / 75 / 0',N],['White','#FFFFFF','0 / 0 / 0 / 0',N],['Rose','#FF8FC1','0 / 55 / 0 / 0',N]],
@@ -61,13 +70,16 @@ fill('C',[['Lilac',LILAC,'15 / 20 / 0 / 0',N],['Violet',VIOLET,'85 / 100 / 0 / 0
 
 fill('G',[['','On lilac'],['-violet','On violet'],['-pink','On pink']],([n,name],i)=>`<div style="background-image:url(files/pattern/granny-pattern${n}.svg)"><article><h3>${name}</h3><div class="row">${save(`pattern/granny-pattern${n}.png`,'Save',`viinkar-pattern${n}.png`)}${save(`pattern/granny-pattern${n}.svg`,'SVG',`viinkar-pattern${n}.svg`,1)}${i?'':save('print/wrapping-paper-a4.pdf','A4 PDF','viinkar-wrapping-paper-a4.pdf',1)}</div></article></div>`);
 
-const over=dark=>{
- const d=dark?'for-dark/':'',g=dark?VIOLET:LILAC,tile=(kind,w,h)=>([f,name])=>{const p=`${kind}s/${d}${f}`,as=`viinkar-${kind}-${f}${dark?'-for-dark':''}.png`;return `<article>${pic(`files/${p}.png`,`${p}.png`,name,as,g,w,h)}<p class="cap">${name}</p>${save(p+'.png','Save',as)}</article>`};
- fill('W',[['new','New'],['coming-soon','Coming soon'],['offer','Offer'],['thank-you','Thank you'],['happy-new-year','New Year'],['happy-diwali','Diwali']],tile('word',8,4));
+/* words and drawings: on a colour, exactly as they are shown, or without one to lay over a photo */
+const LOOKS=[['On lilac','',LILAC],['On violet','violet/',VIOLET],['No background','no-background/',''],['No background, for dark photos','no-background/for-dark/','']];
+const over=k=>{
+ const [,dir,ground]=LOOKS[k],dark=k%2,end=dir&&'-'+dir.slice(0,-1).replace('/','-');
+ const tile=(kind,w,h)=>([f,name])=>{const file=`${kind}s/${dir}${f}.png`,as=`viinkar-${kind}-${f}${end}.png`;return `<article>${pic(`files/${kind}s/no-background/${dark?'for-dark/':''}${f}.png`,file,name,as,ground||`var(--clear${dark?'-dark':''})`,w,h)}<p class="cap">${name}</p>${save(file,'Save',as)}</article>`};
+ fill('W',[['new','New'],['coming-soon','Coming soon'],['offer','Offer'],['thank-you','Thank you'],['happy-new-year','New Year'],['happy-diwali','Diwali']],tile('word',3,2));
  fill('D',[['new','New'],['shop','Shop'],['orders','Orders'],['love','Love'],['gift','Gift'],['making','Making'],['hand-wash','Hand wash'],['dont-wring','Don’t wring'],['dry-flat','Dry flat'],['dont-hang','Don’t hang']],tile('icon',2,2));
- for(const [id,on] of [['light',!dark],['dark',dark]]) $(id).setAttribute('aria-pressed',on);
+ document.querySelectorAll('[data-look]').forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
 };
-over(false); $('light').onclick=()=>over(false); $('dark').onclick=()=>over(true);
+fill('K',LOOKS,([name],k)=>`<button data-look="${k}">${name}</button>`); over(0);
 
 /* the yarn runs from every heading to the edge of the screen */
 document.documentElement.classList.add('js');
@@ -81,7 +93,7 @@ const box=$('big'), show=(file,name,as,g,hint)=>{const i=box.querySelector('img'
 $('close').onclick=()=>box.close(); box.onclick=e=>{if(e.target===box)box.close()};
 
 const cannot=(file,as)=>{/* no saving in this view: a picture can still be kept by pressing on it */
- if(/\.(png|svg)$/.test(file)) show(file,as,as,/for-dark/.test(file)?VIOLET:'','Press and hold the picture to save it.');
+ if(/\.(png|svg)$/.test(file)) show(file,as,as,/no-background.*(for-dark|-white)/.test(file)?VIOLET:'','Press and hold the picture to save it.');
  else{if(box.open)box.close();tell('This file can’t be saved here. Open the page in your browser, signed in to Claude.')}
 };
 let busy=false;
@@ -133,6 +145,8 @@ async function copy(b,text,el){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'); if(!b) return; const s=b.dataset;
  if(b.id==='all') everything(b);
+ else if(s.dot) dress(b.closest('article'),+s.dot);
+ else if(s.look) over(+s.look);
  else if(s.save) keep(b);
  else if(s.big) show(s.big,s.t,s.as,s.g);
  else if(s.copy) copy(b,s.copy==='reel'?POSTS[reel][lang]:SAY[s.copy]);

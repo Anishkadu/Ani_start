@@ -6,7 +6,8 @@ from build_final import *
 import shapely, uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
-BUTTER='#FFD45C'; FONTS=os.path.join(ROOT,'branding','fonts')
+from fontTools.pens.boundsPen import BoundsPen
+FONTS=os.path.join(ROOT,'branding','fonts')
 n1=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.') if abs(v)>.05 else '0'
 
 # ---------- logos, taken from the finished files
@@ -90,10 +91,20 @@ def icon(name,size,c=VIOLET,c2=PINK,w=12,at=None):
     return f'<svg viewBox="0 0 200 200" width="{n1(size)}" height="{n1(size)}" style="display:block;flex:none" aria-hidden="true">{b}</svg>'
 @functools.lru_cache(None)
 def hook_path(): return svg(hook(0,560,y=0,t=50),1,0,0)
+MAKE='M14 160C46 184 92 184 118 152C144 118 130 74 98 74C66 74 52 118 78 152C104 184 154 184 186 160'
 def _making(c,c2,w):
     """a hook catching a loop of yarn"""
-    return (f'<path d="M14 160C46 184 92 184 118 152C144 118 130 74 98 74C66 74 52 118 78 152C104 184 154 184 186 160" stroke="{c}"/>'
+    return (f'<path d="{MAKE}" stroke="{c}"/>'
         f'<g transform="translate(184 16) rotate(131) scale({.29*w/12:.4f})" stroke="none"><path d="{hook_path()}" fill="{c2}"/></g>')
+
+@functools.lru_cache(None)
+def icon_middle(name):
+    """the middle of what is drawn, in the 200 box: a drawing that stands alone is centred on this, not on its box"""
+    b=BoundsPen(None)
+    for d,_ in ICONS.get(name,((MAKE,0),)): parse_path(d,b)
+    x0,y0,x1,y1=b.bounds
+    if name=='make': h=move(affinity.rotate(affinity.scale(hook(0,560,y=0,t=50),.29,-.29,origin=(0,0)),131,origin=(0,0)),184,16).bounds; x0,y0,x1,y1=min(x0-6,h[0]),min(y0-6,h[1]),max(x1+6,h[2]),max(y1+6,h[3])
+    return (x0+x1)/2,(y0+y1)/2
 
 # ---------- yarn letters (the letters of "handmade with love", plus k u y s p f g)
 def yarn_word(s,xh,w,track,x=0,y=0,space=.58):

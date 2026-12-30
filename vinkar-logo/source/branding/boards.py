@@ -8,19 +8,19 @@ def mini(p,k,radius='0',extra=''):
 def lay(p,cx,cy,k,rot=0,radius='0',shadow=SHADOW): return at(cx-p['w']*k/2,cy-p['h']*k/2,mini(p,k,radius),f'transform:rotate({rot}deg);{shadow}')
 @functools.lru_cache(None)
 def _ball(): d,l=yarnball(0,0,100); return svg(sub(d,l),1,0,0)
-def ball(x,y,r,c=PINK,rot=0): return f'<path d="{_ball()}" fill="{c}" transform="translate({n1(x)} {n1(y)}) rotate({rot}) scale({r/100:.4f})"/>'
+def ball(x,y,r,c=PINK,rot=0,back=None): return (f'<circle cx="{n1(x)}" cy="{n1(y)}" r="{r*.99:.1f}" fill="{back}"/>' if back else '')+f'<path d="{_ball()}" fill="{c}" transform="translate({n1(x)} {n1(y)}) rotate({rot}) scale({r/100:.4f})"/>'
 def tool(x,y,length,rot,c=VIOLET):
     """a crochet hook; x,y = end of the handle"""
     return f'<path d="{hook_path()}" fill="{c}" transform="translate({n1(x)} {n1(y)}) rotate({rot}) scale({length/626:.4f})"/>'
 def yarn(d,w=9,c=PINK): return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round"/>'
 def layer(w,h,body,shadow=True): return f'<div style="position:absolute;left:0;top:0;{"filter:drop-shadow(0 3px 4px rgba(40,12,110,.25));" if shadow else ""}">{picture(w,h,body)}</div>'
-def flatlay(w=1000,h=1250,bg=BUTTER):
-    """everything printed, on a table"""
+def flatlay(w=1000,h=1250,bg=BUTTER,page=False):
+    """everything printed, on a table; page=True: for the brand guide, with room for words below"""
     o=layer(w,h,tool(752,34,300,14,VIOLET))+lay(thanks_back(),655,322,.40,8)+lay(thanks_front(),392,284,.44,-6)
     o+=lay(card_back(),716,640,.45,-8)+lay(card_front(),742,752,.46,6)
     o+=lay(tag_back(bg),405,868,.56,13,'20px')+layer(w,h,yarn('M-20 590C70 560 150 580 196 662',8))+lay(tag_front(bg),232,886,.60,-8,'22px')+layer(w,h,yarn('M201 663C176 596 96 528 -20 520',8))
     o+=lay(sticker(),622,1076,.42,-10,'50%')+lay(label_long(),846,958,.44,-5)
-    return page_(w,h,bg,o+layer(w,h,ball(908,1142,104,PINK,8)+yarn('M808 1172C772 1220 702 1246 622 1262',8)))
+    return page_(w,h,bg,o+layer(w,h,ball(922,1098,74,PINK,8)+yarn('M852 1122C826 1166 872 1190 1012 1184',8) if page else ball(908,1142,104,PINK,8)+yarn('M808 1172C772 1220 702 1246 622 1262',8)))
 
 # ---------- drawings that stand in for product photos
 def flower(x,y,r,petal,centre,line,n=8,rot=0):
@@ -51,7 +51,7 @@ def circle_(p,d,crop=None):
 def pattern_post(): return page_(W,H,LILAC,art(W,H,defs()+patch(W,H,135,x0=540)))
 def grid(tw,rows=3,gap=3):
     """posts as the profile grid shows them: the middle 3:4 part"""
-    th=round(tw*4/3); ps=[post_logo(),post_frame(photo_bag()),post_meaning(),post_look(),post_care(),post_frame(photo_flowers()),pattern_post(),post_logo(),post_look()][:3*rows]; o=''
+    th=round(tw*4/3); ps=[post_logo(),post_frame(photo_bag()),post_meaning(),post_look(),post_frame(photo_flowers()),post_word(0),post_word(1),post_care(),post_word(5)][:3*rows]; o=''
     for i,p in enumerate(ps):
         k=th/p['h']; o+=f'<div style="position:absolute;left:{(i%3)*(tw+gap)}px;top:{(i//3)*(th+gap)}px;width:{tw}px;height:{th}px;overflow:hidden"><div style="position:absolute;left:{n1((tw-p["w"]*k)/2)}px;top:0">{mini(p,k)}</div></div>'
     return o
@@ -72,7 +72,7 @@ def board():
     w3,w2=3*c+2*g,2*c+g; y=m; a=334
     o+=tile_(X(0),y,w3,a,LILAC,mid('viinkar-logo',600,w3,a))+tile_(X(3),y,c,a,VIOLET,mid('viinkar-vi',176,c,a,ink=WHITE,pink=ROSE)); y+=a+g; a=250
     o+=tile_(X(0),y,c,a,PINK,at(c/2-105,a/2-105,mini(sticker(),.42,'50%')))+tile_(X(1),y,w2,a,WHITE,mid('viinkar-marathi',404,w2,a))+tile_(X(3),y,c,a,LILAC,art(c,a,defs()+patch(c,a,41,x0=c/2))); y+=a+g; a=352
-    f=lay(thanks_front(),300,150,.27,-6)+lay(card_front(),372,262,.30,5)+lay(tag_front(BUTTER),112,214,.34,-9,'12px')+layer(w2,a,yarn('M97 86C84 40 40 4 -10 -4',5))+layer(w2,a,ball(446,60,46,PINK,8)+yarn('M402 74C380 100 330 40 262 -8',5))
+    f=lay(thanks_front(),326,150,.238,-4)+lay(tag_front(BUTTER),86,222,.29,8,'11px')+layer(w2,a,yarn('M100 112C98 66 66 22 14 -8',5))+layer(w2,a,ball(452,312,44,PINK,8,LILAC)+yarn('M411 327C366 356 316 306 214 362',5))
     o+=tile_(X(0),y,w2,a,BUTTER,f)
     o+=tile_(X(2),y,w2,a,WHITE,T(32,20,300,'Aa अ',112,VIOLET,lh=1.15,head=True)+T(34,150,420,'Rozha One, for headings',24,VIOLET,lh=1.2,head=True)
         +T(34,196,420,'Aa अ',58,PINK,700,1.2)+T(34,270,430,'Baloo 2, for everything else.<br>हाताने विणलेलं',24,VIOLET,500,1.35)); y+=a+g; a=150

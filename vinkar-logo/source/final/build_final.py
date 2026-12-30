@@ -94,5 +94,6 @@ def main():
     page('viinkar-monogram',M,m.colour()); page('viinkar-monogram-black',M,m.solid('#000')); page('viinkar-monogram-white',M,m.solid(WHITE))
     page('viinkar-marathi-lilac',B,b.colour(),bg=LILAC,size=(1800,1020),k=.56); page('viinkar-marathi',B,b.colour())
     page('viinkar-marathi-white-background',B,b.colour(),bg=WHITE,size=(1800,1020),k=.56); page('viinkar-logo-white-background',A,a.colour(),bg=WHITE,size=(1800,960))
+    for x,t,l in(('logo',A,a),('marathi',B,b),('vi',M,s)): page(f'viinkar-{x}-for-dark',t,l.colour(WHITE,ROSE))      # see-through, for violet and other dark grounds
     page('viinkar-marathi-no-tagline','विणकर',o.colour()); page('viinkar-marathi-black',B,b.solid('#000')); page('viinkar-marathi-white',B,b.solid(WHITE))
 if __name__=='__main__': main()

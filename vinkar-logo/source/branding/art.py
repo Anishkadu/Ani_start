@@ -19,12 +19,14 @@ def logo(name,width,ink=VIOLET,pink=PINK,style='',at=None):
     """one of the files in final/ without its white margin. at=(x,y): a group to put inside another picture (x,y = top left corner)"""
     w,h,label,b=_logo(name); b=recolour(b,ink,pink); k=width/(w-80); H=(h-80)*k
     if at: return f'<g transform="translate({n1(at[0]-40*k)} {n1(at[1]-40*k)}) scale({k:.5f})">{b}</g>'
-    return f'<svg viewBox="40 40 {w-80} {h-80}" width="{n1(width)}" height="{n1(H)}" style="display:block;{style}" role="img" aria-label="{label}">{b}</svg>'
+    return f'<svg viewBox="40 40 {w-80} {h-80}" width="{n1(width)}" height="{n1(H)}" style="display:block;overflow:visible;{style}" role="img" aria-label="{label}">{b}</svg>'      # visible: a box this tight would shave the round ends
 def ratio(name): w,h,*_=_logo(name); return (h-80)/(w-80)
 
 # ---------- granny squares
 SETS=[((BUTTER,PINK,VIOLET,WHITE),VIOLET),((WHITE,VIOLET,PINK,WHITE),PINK),((PINK,BUTTER,VIOLET,WHITE),WHITE),((VIOLET,WHITE,PINK,WHITE),BUTTER)]
 NIGHTSETS=[((BUTTER,PINK,LILAC,WHITE),PINK),((WHITE,ROSE,PINK,WHITE),PINK),((PINK,BUTTER,ROSE,WHITE),WHITE),((LILAC,WHITE,PINK,WHITE),BUTTER)]      # for violet backgrounds
+PINKSETS=[((BUTTER,VIOLET,WHITE,WHITE),PINK),((WHITE,BUTTER,VIOLET,WHITE),VIOLET),((VIOLET,WHITE,BUTTER,WHITE),BUTTER),((BUTTER,WHITE,LILAC,WHITE),VIOLET)]        # for hot pink backgrounds
+key=lambda ground:'p' if ground=='pink' else 'n' if ground else 'g'                # which squares: False = light, True = violet, 'pink'
 def granny(cols,eye):
     """one square, 200 wide, centred on 0,0: every round is made of clusters of three stitches, with an open corner on the diagonal"""
     n=len(cols); t=100/(n+.42); o=''
@@ -37,8 +39,8 @@ def granny(cols,eye):
                 for x in xs: a,b=r(foot+(x-foot)*.3,-lo-w*.34),r(x,-hi+w*.52+(w*.1 if x!=mid else 0)); d+=f'M{n1(a[0])} {n1(a[1])}L{n1(b[0])} {n1(b[1])}'
         o+=f'<path d="{d}" stroke="{cols[k-1]}" stroke-width="{n1(w)}"/>'
     return f'<g fill="none" stroke-linecap="round">{o}</g><circle r="{n1(t*.36)}" fill="{eye}"/>'
-def defs(night=False): return '<defs>'+''.join(f'<g id="{"n" if night else "g"}{i}">{granny(*s)}</g>' for i,s in enumerate(NIGHTSETS if night else SETS))+'</defs>'
-def one(i,x,y,half,rot=0,night=False): return f'<use href="#{"n" if night else "g"}{i%4}" transform="translate({n1(x)} {n1(y)})'+(f' rotate({rot})' if rot else '')+f' scale({half/100:.4f})"/>'
+def defs(night=False): return '<defs>'+''.join(f'<g id="{key(night)}{i}">{granny(*s)}</g>' for i,s in enumerate(dict(g=SETS,n=NIGHTSETS,p=PINKSETS)[key(night)]))+'</defs>'
+def one(i,x,y,half,rot=0,night=False): return f'<use href="#{key(night)}{i%4}" transform="translate({n1(x)} {n1(y)})'+(f' rotate({rot})' if rot else '')+f' scale({half/100:.4f})"/>'
 def patch(w,h,d,y0=None,down=True,rows=None,shift=0,x0=None,night=False):
     """joined patchwork of squares standing on their points. d = half diagonal. With y0: a border whose last row has its centre on y0, points down or up.
     Without y0: the whole area. Colours repeat every four squares along a row and every four rows, so it can be repeated without a seam."""
@@ -146,21 +148,33 @@ def marathi_word(text,tail=142,under=None):
 def shapes_svg(layers,k=1,x=0,y=0,ink=VIOLET,pink=PINK):
     """layers (y up) as SVG paths; x,y = where their origin goes"""
     c={VIOLET:ink,PINK:pink}; return ''.join(f'<path d="{svg(p,k,x,y)}" fill="{c.get(f,f)}"/>' for p,f in layers if p is not None)
-def thanks():
-    """धन्यवाद; the yarn of its ball leads to 'thank you': words, one loop, under the ball and up its right side. Font units, y up"""
-    xh,w=136,25; words,wd=yarn_word('thank you',xh,w,22); _,_,(cx,cy,r)=marathi_word('धन्यवाद'); y=-226; q=r-w/2; rim=lambda a:(cx+q*math.cos(a),cy+q*math.sin(a))
-    xs=40+wd+50; a0,a1=math.radians(-50),math.radians(-14); lp,q0,q1=loop(xs+250,y,h=128)
-    path=bridge((xs,y),(1,0),0,*q0)+lp[1:]+bridge(*q1,rim(a0),(-math.sin(a0),math.cos(a0)),1/q,n=16)[1:]+trace(rim,a0,a1,3)[1:]
-    return [(move(words,40,y-xh/2),PINK)]+marathi_word('धन्यवाद',under=lambda *b:pen(path,w))[0]
+def headline(text,words,xh=136,turn=300,gap=60,first=False,drop=0):
+    """a Marathi word on the hook whose yarn writes English words below, as in the logo. The words stand at the right; first=True: at the left,
+    when the ball sits far to the right. turn = distance from the ball (or from the words) to the loop, drop = lower, to clear signs under the letters. Layers in font units, y up"""
+    w=xh*25/136; _,end,(cx,cy,r)=marathi_word(text); g,wd=yarn_word(words,xh,w,xh*.16); y=-(158 if first else 144)-xh/2-drop; q=r-w/2
+    rim=lambda a:(cx+q*math.cos(a),cy+q*math.sin(a)); way=lambda a:(-math.sin(a),math.cos(a)); x=40 if first else end-wd
+    if first:
+        xs=x+wd+50; a0,a1=math.radians(-50),math.radians(-14); lp,q0,q1=loop(xs+turn,y,h=xh*.94)
+        path=bridge((xs,y),(1,0),0,*q0)+lp[1:]+bridge(*q1,rim(a0),way(a0),1/q,n=16)[1:]+trace(rim,a0,a1,3)[1:]
+    else:
+        a0=math.radians(192); lp,q0,q1=loop(cx+turn,y,h=xh*.94)
+        path=trace(rim,a0-.3,a0,3)+bridge(rim(a0),way(a0),1/q,*q0,n=16)[1:]+lp[1:]+bridge(*q1,(x-gap,y),(1,0),0)[1:]
+    return [(move(g,x,y-xh/2),PINK)]+marathi_word(text,under=lambda *b:pen(path,w))[0]
+# Marathi, English, shape of the yarn, background, letters, yarn, squares
+WORDS=[('नवीन','new',dict(turn=420),PINK,WHITE,BUTTER,'pink'),('लवकरच','coming soon',dict(xh=112,turn=270),VIOLET,WHITE,ROSE,True),('सवलत','offer',dict(turn=420),BUTTER,VIOLET,PINK,False),
+       ('धन्यवाद','thank you',dict(turn=250,first=True),LILAC,VIOLET,PINK,False),('शुभ नववर्ष','happy new year',dict(xh=136,turn=215,first=True,drop=130),PINK,WHITE,BUTTER,'pink'),('दिवाळी','happy diwali',dict(xh=112,turn=300),VIOLET,WHITE,BUTTER,True)]
+@functools.lru_cache(None)
+def lockup(i): t,e,o,*_=WORDS[i]; return headline(t,e,**o)
+def thanks(): return lockup(3)
 def fit(layers,width,ink=VIOLET,pink=PINK,at=None,label=''):
     """layers (y up) scaled to a width, as a picture or, with at=(x,y), as a group"""
     x0,y0,x1,y1=bounds([l for l in layers if l[0] is not None]); k=width/(x1-x0); H=(y1-y0)*k; b=shapes_svg(layers,k,-x0*k,y1*k,ink,pink)
     if at: return f'<g transform="translate({n1(at[0])} {n1(at[1])})">{b}</g>'
-    return picture(width,H,b,label=label or None),H
-def around(text,R,xh,w,centre=90,spread=None,track=10):
-    """yarn letters on a circle of radius R, y up, centred on an angle; spread = angle the words should fill"""
-    if spread:
-        a=yarn_word(text,xh,w,0)[1]; b=yarn_word(text,xh,w,10)[1]; track=(math.radians(spread)*R-a)/(b-a)*10
-    g,wd=yarn_word(text,xh,w,track); t0=math.radians(centre)+wd/2/R
-    def bend(p): t=t0-p[:,0]/R; q=R+p[:,1]; return np.c_[q*np.cos(t),q*np.sin(t)]
-    return shapely.transform(g,bend)
+    return picture(width,H,b,'overflow:visible;',label or None),H
+def around(text,R,xh,w,low=False,track=None):
+    """yarn letters on a circle, y up, always reading from left to right and the right way up: over the top, or with low=True along the bottom
+    (there the letters stand on the outer side). R = radius of the line they stand on"""
+    g,wd=yarn_word(text,xh,w,xh*.2 if track is None else track)
+    def bend(p):
+        q=R-p[:,1] if low else R+p[:,1]; t=(-math.pi/2+(p[:,0]-wd/2)/R) if low else (math.pi/2-(p[:,0]-wd/2)/R); return np.c_[q*np.cos(t),q*np.sin(t)]
+    return shapely.transform(g,bend),math.degrees(wd/R)

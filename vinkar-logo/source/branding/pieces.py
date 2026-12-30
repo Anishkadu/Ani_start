@@ -45,11 +45,15 @@ def post_frame(photo=''):
 def story():
     w,h=1080,1920; k=ratio('viinkar-logo')*880
     return page_(w,h,LILAC,art(w,h,defs()+patch(w,h,108,376,True,6)+patch(w,h,108,1544,False,6,shift=1))+at(100,960-k/2-3,logo('viinkar-logo',880)))
+def post_word(i):
+    """announcement: a Marathi word on the hook, its yarn writes the English one"""
+    t,e,_,bg,ink,pk,g=WORDS[i]; pic,H_=fit(lockup(i),880,ink,pk,label=f'{t}, {e}')
+    return page_(W,H,bg,art(W,H,defs(g)+patch(W,H,108,1082,False,5,shift=i,night=g))+at(100,490-H_/2,pic))
 COVERS=[('new','New',LILAC,VIOLET,PINK),('shop','Shop',PINK,WHITE,WHITE),('order','Orders',VIOLET,WHITE,BUTTER),('love','Love',BUTTER,PINK,PINK),('care','Care',LILAC,VIOLET,PINK),('make','Making',VIOLET,LILAC,PINK)]
 def cover(i):
     ic,_,bg,c,c2=COVERS[i]; return page_(1080,1920,bg,at(540-240,960-240,icon(ic,480,c,c2,11)))
 def profile(): return page_(1080,1080,LILAC,at(0,0,re.sub(r'<title>.*?</title>|<rect[^>]*/>','',open(os.path.join(ROOT,'final','viinkar-profile-picture.svg')).read())))
-INSTAGRAM=dict([('profile-picture',profile),('post-1-logo',post_logo),('post-2-meaning',post_meaning),('post-3-look-closer',post_look),('post-4-care',post_care),('photo-frame',post_frame),('story',story)]+[(f'highlights/{COVERS[i][1].lower()}',functools.partial(cover,i)) for i in range(6)])
+INSTAGRAM=dict([('profile-picture',profile),('post-1-logo',post_logo),('post-2-meaning',post_meaning),('post-3-look-closer',post_look),('post-4-care',post_care),('photo-frame',post_frame),('story',story)]+[('announcements/'+w[1].replace(' ','-'),functools.partial(post_word,i)) for i,w in enumerate(WORDS)]+[(f'highlights/{COVERS[i][1].lower()}',functools.partial(cover,i)) for i in range(6)])
 
 # ================= Print, 10 px = 1 mm. b(w,h) = a drawing that also covers the 3 mm around the piece
 def full(w,h,body): return f'<div style="position:absolute;left:-30px;top:-30px;width:{w+60}px;height:{h+60}px;overflow:hidden">{picture(w+60,h+60,f"""<g transform="translate(30 30)">{body}</g>""")}</div>'
@@ -82,23 +86,24 @@ def thanks_back():
         +''.join(at(110+i*92,850,icon(ic,66,w=13)) for i,ic in enumerate(('care','wring','flat')))
         +T(400,842,460,'Wash by hand in cool water.<br>Don’t wring. Dry flat in the shade.',31,VIOLET,500,1.28)+at(1370-lw,790,logo('viinkar-logo',lw)))
 def sticker():
-    """50 mm round"""
-    c=250; words=''.join(f'<path d="{svg(around("handmade with love",197,25,5.4,a,spread=136),1,c,c)}" fill="{WHITE}"/>' for a in(90,270))
+    """50 mm round: handmade with love over the top, tradition in every thread along the bottom"""
+    c=250; top,_=around('handmade with love',194,24,5.2); low,_=around('tradition in every thread',222,24,5.2,low=True)
+    words=''.join(f'<path d="{svg(g,1,c,c)}" fill="{WHITE}"/>' for g in(top,low))
     beads=lambda R,n,r,f:''.join(f'<circle cx="{n1(c+R*math.cos(2*math.pi*i/n))}" cy="{n1(c+R*math.sin(2*math.pi*i/n))}" r="{r}" fill="{f}"/>' for i in range(n))
-    hearts=''.join(icon('love',34,BUTTER,BUTTER,24,at=(c+s*210-17,c-17)) for s in(-1,1))
-    body=f'<rect x="-30" y="-30" width="560" height="560" fill="{VIOLET}"/>{words}{hearts}'+beads(166,36,14.9,WHITE)+f'<circle cx="{c}" cy="{c}" r="166" fill="{WHITE}"/>'+beads(165,36,4.6,PINK)+f'<circle cx="{c}" cy="{c}" r="146" fill="{LILAC}"/>'
-    lw=196; k=ratio('viinkar-vi')*lw
+    hearts=''.join(icon('love',34,BUTTER,BUTTER,24,at=(c+s*211-17,c-17)) for s in(-1,1))
+    body=f'<rect x="-30" y="-30" width="560" height="560" fill="{VIOLET}"/>{words}{hearts}'+beads(159,36,14.3,WHITE)+f'<circle cx="{c}" cy="{c}" r="159" fill="{WHITE}"/>'+beads(158,36,4.4,PINK)+f'<circle cx="{c}" cy="{c}" r="140" fill="{LILAC}"/>'
+    lw=188; k=ratio('viinkar-vi')*lw
     return page_(500,500,VIOLET,full(500,500,body)+at(c-lw/2+4,c-k/2+2,logo('viinkar-vi',lw)))
 def label_long():
     """60 x 25 mm, sewn flat"""
     k=ratio('viinkar-logo')*490; return page_(600,250,LILAC,at(55,125-k/2,logo('viinkar-logo',490)))
 def label_fold():
-    """30 x 60 mm, folded across the middle and sewn in with both ends: the back half stands on its head so that it reads the right way round"""
+    """60 x 30 mm, folded down the middle like a book and sewn into a side seam: front at the right, back at the left, both the right way up"""
     k=ratio('viinkar-vi')*196; g,wd=yarn_word('handmade',26,5,3.6); g2,w2=yarn_word('with love',26,5,3.6)
-    txt=picture(300,300,f'<path d="{svg(g,1,150-wd/2,146)}" fill="{WHITE}"/><path d="{svg(g2,1,150-w2/2,196)}" fill="{WHITE}"/>')
-    return page_(300,600,VIOLET,full(300,600,f'<rect x="-30" y="-30" width="360" height="330" fill="{LILAC}"/>')+at(52+4,158-k/2,logo('viinkar-vi',196))+at(0,300,txt,'transform:rotate(180deg);'))
+    txt=f'<path d="{svg(g,1,150-wd/2,146)}" fill="{WHITE}"/><path d="{svg(g2,1,150-w2/2,196)}" fill="{WHITE}"/>'
+    return page_(600,300,VIOLET,full(600,300,f'<rect x="300" y="-30" width="330" height="360" fill="{LILAC}"/>{txt}')+at(352+4,158-k/2,logo('viinkar-vi',196)))
 def wrap(w=2100,h=2970,d=150): return page_(w,h,LILAC,full(w,h,defs()+f'<g transform="translate(-300 -300)">{patch(w+600,h+600,d,x0=w/2+300)}</g>'))
 def tile(): return page_(1080,1080,LILAC,art(1080,1080,defs()+patch(1080,1080,135)))
 # name: (pages, width mm, height mm, corner radius of the preview)
 PRINT={'hang-tag':([tag_front,tag_back],50,90,'36px'),'business-card':([card_front,card_back],89,51,'0'),'thank-you-card':([thanks_front,thanks_back],148,105,'0'),
-       'round-sticker':([sticker],50,50,'50%'),'sew-on-label':([label_long],60,25,'0'),'fold-over-label':([label_fold],30,60,'0'),'wrapping-paper-a4':([wrap],210,297,'0')}
+       'round-sticker':([sticker],50,50,'50%'),'sew-on-label':([label_long],60,25,'0'),'folded-label':([label_fold],60,30,'0'),'wrapping-paper-a4':([wrap],210,297,'0')}

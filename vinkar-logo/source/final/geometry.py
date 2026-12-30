@@ -99,7 +99,10 @@ def bridge(p0,d0,k0,p1,d1,k1,n=12):
         flip=np.sum(np.minimum(k*np.sign(k0+k1),0)**2*s)*D*4e3                       # never bend the other way
         return np.sum((np.gradient(k)/s)**2*s)*D**3+flip
     g=np.arange(.35,2.61,.15)*D; a,b=min(((x,y) for x in g for y in g),key=lambda z:rough(*z)); h=.075*D
+    steps=0
     while h>.004*D:
+        steps+=1
+        if steps>400: raise ValueError('no room for this curve')
         z=min(((a+i*h,b+j*h) for i in(-1,0,1) for j in(-1,0,1) if min(a+i*h,b+j*h)>.2*D),key=lambda z:rough(*z)); h,a,b=(h/2,a,b) if z==(a,b) else (h,*z)
     return trace(lambda t:q(base(t),a,b),0,1,n)
 def widths(knots):

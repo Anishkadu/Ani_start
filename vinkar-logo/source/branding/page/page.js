@@ -88,15 +88,17 @@ document.querySelectorAll('h2').forEach(h=>{h.insertAdjacentHTML('beforeend','<s
 
 let timer; const tell=t=>{$('tell').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('tell').textContent='',6000)};
 const flash=(b,t)=>{b.dataset.was??=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=b.dataset.was,2200)};
-const ready=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
 const box=$('big'), show=(file,name,as,g,hint)=>{const i=box.querySelector('img');i.src=file;i.alt=name;i.style.setProperty('--g',g||'none');box.querySelector('h3').textContent=hint||name;$('bigsave').dataset.save=file;$('bigsave').dataset.as=as||'';$('bigsave').hidden=!!hint;if(!box.open)box.showModal()};
 $('close').onclick=()=>box.close(); box.onclick=e=>{if(e.target===box)box.close()};
 
+let busy=false;
+/* claude */
+const LOST='Files can’t be saved in this view. Open the page in your browser, signed in to Claude.';
+const ready=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
 const cannot=(file,as)=>{/* no saving in this view: a picture can still be kept by pressing on it */
  if(/\.(png|svg)$/.test(file)) show(file,as,as,/no-background.*(for-dark|-white)/.test(file)?VIOLET:'','Press and hold the picture to save it.');
  else{if(box.open)box.close();tell('This file can’t be saved here. Open the page in your browser, signed in to Claude.')}
 };
-let busy=false;
 async function keep(b){
  if(busy) return; busy=true;
  const file=b.dataset.save, as=b.dataset.as||file.split('/').pop(), was=b.textContent; b.textContent='One moment…';
@@ -113,6 +115,29 @@ async function keep(b){
   else cannot(file,as);
  }finally{busy=false}
 }
+/* website */
+/* the browser saves the files itself. On an iPhone or iPad, pictures and films go through its own menu, so they can be kept in Photos */
+const LOST='That did not work. Open the page in Chrome or Safari and try again.';
+const APPLE=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const give=(href,as)=>{const a=document.createElement('a');a.href=href;a.download=as;document.body.append(a);a.click();a.remove();tell(APPLE?'You will find it in the Files app, in Downloads.':'You will find it in your Downloads.')};
+const ready=Promise.resolve({save:async({filename,data})=>{const u=URL.createObjectURL(data);give(u,filename);setTimeout(()=>URL.revokeObjectURL(u),6e4)}});
+const here=new Map;                                                             // files that are already on the phone
+async function keep(b){
+ if(busy) return;
+ const file=b.dataset.save, as=b.dataset.as||file.split('/').pop(), was=b.dataset.was||b.textContent;
+ if(!(APPLE&&navigator.canShare&&/\.(png|mp4)$/.test(as))){give(file,as);flash(b,'Saving…');return}
+ busy=true;
+ try{
+  let f=here.get(file+as);
+  if(!f){b.textContent='One moment…';const r=await fetch(file);if(!r.ok)throw new TypeError;const d=await r.blob();f=new File([d],as,{type:d.type});here.set(file+as,f);b.textContent=was}
+  if(navigator.canShare({files:[f]})) await navigator.share({files:[f]}); else give(file,as);
+ }catch(e){
+  b.textContent=was;
+  if(e.name==='NotAllowedError') flash(b,'Tap once more');                       // the file took so long that the phone wants a new tap: now it is here
+  else if(e.name!=='AbortError') tell('The file did not load. Check your internet and try again.');
+ }finally{busy=false}
+}
+/* both */
 /* every file in one zip, made here in the page: the pictures and films are packed small already, so they only need to be put together */
 const table=[...Array(256).keys()].map(n=>{for(let k=8;k--;)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
 const crc=a=>{let c=-1;for(const x of a)c=c>>>8^table[(c^x)&255];return(c^-1)>>>0};
@@ -128,14 +153,14 @@ async function everything(b){
  if(busy) return; busy=true; const was=b.textContent; b.textContent='One moment…';
  try{
   const d=await Promise.race([ready,new Promise(r=>setTimeout(r,12000,null))]);
-  if(!d){tell('Files can’t be saved in this view. Open the page in your browser, signed in to Claude.');return}
+  if(!d){tell(LOST);return}
   if(!zip){const list=await(await fetch('files.json')).json(),all=[]; let next=0,done=0;
    await Promise.all(Array.from({length:6},async()=>{while(next<list.length){const i=next++,r=await fetch('files/'+list[i]); if(!r.ok) throw {code:'fetch'}; all[i]={name:'viinkar-branding/'+list[i],data:new Uint8Array(await r.arrayBuffer())}; b.textContent=`${++done} of ${list.length}`}}));
    zip=pack(all)}
   b.textContent='Ready'; await d.save({filename:'viinkar-branding.zip',data:zip}); tell('Saved. On your computer: right-click viinkar-branding.zip, choose Extract All and pick your folder.');
  }catch(e){
   if(e.code==='declined') return;
-  tell(e.code==='rate_limited'?'Finish the save that is already open, then try again.':e.code==='fetch'||e instanceof TypeError?'The files did not load. Check your internet and try again.':'Files can’t be saved in this view. Open the page in your browser, signed in to Claude.');
+  tell(e.code==='rate_limited'?'Finish the save that is already open, then try again.':e.code==='fetch'||e instanceof TypeError?'The files did not load. Check your internet and try again.':LOST);
  }finally{busy=false;b.textContent=was}
 }
 async function copy(b,text,el){

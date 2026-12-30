@@ -1,4 +1,5 @@
 """The brand guide: A4 pages at 5 px = 1 mm"""
+import json, re
 from boards import *
 GW,GH=1050,1485; M=80
 title=lambda s,c=VIOLET,y=70,size=104,x=M,w=930: T(x-3,y,w,s,size,c,lh=1.02,head=True)
@@ -74,18 +75,20 @@ def g_words():
 def g_insta():
     k=1.24; o=title('On Instagram',WHITE)
     o+=at(M,232,f'<img src="{PHONE}" width="{420*k:.0f}" height="{860*k:.0f}" style="display:block" alt="Your Instagram profile">')
-    for i,(a,b) in enumerate((('Profile picture','Only वि. It stays clear at the size of a fingertip.'),('Photo frame','Lay it over a product photo: the middle is open.'),('Announcements','New, Coming soon, Offer, Thank you, New Year and Diwali are ready.'),('Good rhythm','Two photos of your work, then one colour&nbsp;post.'))): o+=cap(650,250+i*236,340,a,b,WHITE,WHITE,30)
+    for i,(a,b) in enumerate((('Profile picture','Only वि. It stays clear at the size of a fingertip.'),('Photo frame','Lay it over a product photo: the middle is open.'),('Announcements','New, Coming soon, Offer, Thank you, New Year and Diwali are ready.'),('Good rhythm','Two photos of your work, then one colour&nbsp;post.'),('Reels','End every reel with the outro&nbsp;video.'))): o+=cap(650,240+i*218,340,a,b,WHITE,WHITE,30)
     return page_(GW,GH,PINK,o+T(M,1352,890,'The drawings of the bag and the flowers only hold the place. Your own photos go there.',29,WHITE,600,1.3))
 SIZES=[('Hang tag','50 × 90 mm, 5 mm hole'),('Business card','89 × 51 mm'),('Thank-you card','148 × 105 mm (A6)'),('Sticker','50 mm, round'),('Sewn label','60 × 25 mm'),('Folded label','60 × 30 mm, folded in half')]
 def g_print():
     o=at(0,0,f'<img src="{FLAT}" width="{GW}" height="{GW*1.25:.0f}" style="display:block" alt="">')+T(M-2,1254,890,'Tags, cards and labels',50,VIOLET,lh=1.1,head=True)
     for i,(a,b) in enumerate(SIZES): o+=T(M+(i%3)*306,1322+(i//3)*72,300,f'{B6(a)}<br>{b}',25,VIOLET,500,1.26)
     return page_(GW,GH,BUTTER,o)
-SAY=[('Instagram bio','Crochet, handmade with love<br>Tradition in every thread<br>विणकर = weaver in Marathi<br>Message us to order',4),('Under a photo','Fresh off the hook: [what it is].<br>Made by hand, [size], [colours].<br>Message us to order.',3),
-     ('When someone orders','Thank you! Your [what it is] will be ready by [date].',2),('When it is sent','Your parcel is on its way. We would love to see it with you: tag&nbsp;us&nbsp;in your photo!',2),('मराठीत','हाताने विणलेलं, प्रेमाने बनवलेलं.<br>ऑर्डरसाठी मेसेज करा.<br>धन्यवाद! तुमची ऑर्डर मिळाली.',3)]
+TEXTS=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'texts.json')))               # all texts to copy: here, in viinkar-texts.txt and on the brand page
+plain=lambda t: re.sub('[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]','',t).replace(' \n','\n').strip()             # the fonts have no emoji
 def g_say():
-    o=title('Words to copy',WHITE)+T(M,186,890,'Write the way you talk to a friend: short, warm, no big words.',31,LILAC,500,1.32); y=268
-    for name,txt,n in SAY: h=56+n*48; o+=box_(M,y,890,h,NIGHT)+T(M+36,y+27,230,name,31,ROSE,600,1.3)+T(M+290,y+26,580,txt,33,WHITE,500,'48px'); y+=h+22
+    o=title('Words to copy',WHITE)+T(M,186,890,'Write the way you talk to a friend: short, warm, in both languages.',30,LILAC,500,1.32); y=256
+    for t in TEXTS:
+        if not t.get('guide',True): continue
+        a=plain(t['text']); n=a.count('\n')+1+(max(map(len,a.split('\n')))>46); h=36+n*42; o+=box_(M,y,890,h,NIGHT)+T(M+32,y+17,230,t['name'],30,ROSE,600,1.3)+T(M+272,y+17,606,a.replace('\n','<br>'),30,WHITE,500,'42px'); y+=h+16
     return page_(GW,GH,VIOLET,o)
 def g_dont():
     o=title('Please don’t'); lw=300; k=ratio('viinkar-logo')*lw; w,h=435,268; c=lambda s:at((w-lw)/2,(h-k)/2,s); L_=logo('viinkar-logo',lw)
@@ -97,15 +100,16 @@ def g_dont():
         x=M+(i%2)*455; y=222+(i//2)*392; o+=box_(x,y,w,h,bg,s)+at(x+4,y+h+18,picture(44,44,f'<path d="M8 8L36 36M36 8L8 36" stroke="{PINK}" stroke-width="8" stroke-linecap="round" fill="none"/>'))+T(x+60,y+h+16,380,n,33,VIOLET,600,1.4)
     return page_(GW,GH,LILAC,o)
 FILES=[('logos',(('On a photo or a light colour','viinkar-logo.png'),('On violet or another dark colour','viinkar-logo-for-dark.png'),('In Marathi','viinkar-marathi.png'),('For a rubber stamp','viinkar-monogram-black.png'),('The printer asks for “vector”','the svg folder'))),
-       ('instagram',(('Profile picture, posts, frame, story, covers',''),('New, Coming soon, Offer and more','the announcements folder'))),('print',(('PDFs for the printer, to send as they are',''),)),
-       ('pattern',(('Wrapping paper and fabric','granny-pattern.png'),)),('words, icons',(('See-through pictures to lay over a post',''),)),('fonts',(('To install, or to upload in your design app',''),))]
+       ('instagram',(('Profile picture, posts, frame, story, covers',''),('New, Coming soon, Offer and more','the announcements folder'))),('video',(('Dadar reel, its cover, and the outro for every reel',''),)),
+       ('print',(('PDFs for the printer, to send as they are',''),)),('print-at-home',(('A4 stickers for parcels, for your own printer',''),)),
+       ('pattern',(('Wrapping paper and fabric','granny-pattern.png'),)),('words, icons',(('See-through pictures to lay over a post',''),)),('fonts',(('To install, or to upload in your design app',''),)),('viinkar-texts',(('Bio, captions and messages to copy',''),))]
 def g_files():
-    o=title('Which file<br>do I need?'); y=326
+    o=title('Which file do I need?',size=84); y=222
     for n,(name,rows) in enumerate(FILES):
-        if n: o+=f'<div style="position:absolute;left:{M}px;top:{y}px;width:890px;height:3px;border-radius:2px;background:{LILAC}"></div>'; y+=30
-        o+=T(M,y-3,240,name,40,VIOLET,lh=1.1,head=True)
-        for a,b in rows: o+=T(356,y,640,B6(a)+(f'<br>{b}' if b else ''),30,VIOLET,500,1.3); y+=39*(2 if b else 1)+15
-        y+=17
+        if n: o+=f'<div style="position:absolute;left:{M}px;top:{y}px;width:890px;height:3px;border-radius:2px;background:{LILAC}"></div>'; y+=24
+        o+=T(M,y-2,270,name,36,VIOLET,lh=1.1,head=True)
+        for a,b in rows: o+=T(356,y,640,B6(a)+(f'<br>{b}' if b else ''),28,VIOLET,500,1.26); y+=35*(2 if b else 1)+12
+        y+=12
     return page_(GW,GH,WHITE,o)
 FLAT,PHONE='flat.jpg','phone.png'                     # pictures made by build_branding.py: in a PDF, scaled-down pieces would be cut at the page end
 PAGES=[g_cover,g_idea,g_logos,g_room,g_colours,g_fonts,g_pattern,g_words,g_insta,g_print,g_say,g_dont,g_files]

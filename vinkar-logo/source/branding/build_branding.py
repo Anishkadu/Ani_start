@@ -40,6 +40,9 @@ def main(want=''):
         for i,f in enumerate(fs):
             if want in f'print/{n}.pdf': p=f(); q=f'{tmp}/{n}-{i}.pdf'; pdfs.setdefault(n,[]).append((q,w,h)); add(html(p,shift=30,w=p['w']+60,h=p['h']+60),p['w']+60,p['h']+60,pdf=q,mm=[w+6,h+6])
             picture_(f'print/pictures/{n}{("-front","-back")[i] if len(fs)>1 else ""}.png',f,1 if w>200 else 2,rad)
+    for n,f in HOME.items():                                 # A4 pages for the printer at home: no colour past the edge, nothing to cut off
+        if want in f'print-at-home/{n}.pdf': p=f(); q=f'{tmp}/home-{n}.pdf'; pdfs.setdefault('home/'+n,[]).append((q,210,297)); add(html(p),p['w'],p['h'],pdf=q,mm=[210,297],pages='1')
+        picture_(f'print-at-home/pictures/{n}.png',f,.6)
     picture_('viinkar-brand-overview.png',boards.board,2)
     if want in 'viinkar-brand-guide.pdf':
         from PIL import Image
@@ -48,9 +51,12 @@ def main(want=''):
         shoot([dict(html=g(n+'.html'),png=g(n+'.png'),w=f['w'],h=f['h'],scale=s) for n,(f,s) in pics.items()],tmp)
         Image.open(g('flat.png')).convert('RGB').save(g('flat.jpg'),quality=90,subsampling=0); guide.FLAT,guide.PHONE='file://'+g('flat.jpg'),'file://'+g('phone.png')
         for i,f in enumerate(guide.PAGES): p=f(); q=f'{tmp}/guide-{i}.pdf'; pdfs.setdefault('guide',[]).append((q,210,297)); add(html(p),p['w'],p['h'],pdf=q,mm=[210,297])
+    if want in 'viinkar-texts.txt':                          # written so that every Windows computer shows the Marathi and the emoji
+        open(OUT_+'/viinkar-texts.txt','w',encoding='utf-8-sig',newline='\r\n').write('\n\n\n'.join(t['name'].upper()+'\n\n'+t['text'] for t in guide.TEXTS)+'\n')
     shoot(jobs,tmp)
     for n,parts in pdfs.items():
         if n=='guide': join(parts,f'{OUT_}/viinkar-brand-guide.pdf','विinkar brand guide')
+        elif n[:5]=='home/': join(parts,f'{OUT_}/print-at-home/{n[5:]}.pdf','विinkar '+n[7:].replace('-',' ')+', A4')
         else: join(parts,f'{OUT_}/print/{n}.pdf','विinkar '+n.replace('-',' '),3)
     print(len(jobs),'files')
 if __name__=='__main__': main(*sys.argv[1:2])

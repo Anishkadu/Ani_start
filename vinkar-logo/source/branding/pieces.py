@@ -107,3 +107,46 @@ def tile(): return page_(1080,1080,LILAC,art(1080,1080,defs()+patch(1080,1080,13
 # name: (pages, width mm, height mm, corner radius of the preview)
 PRINT={'hang-tag':([tag_front,tag_back],50,90,'36px'),'business-card':([card_front,card_back],89,51,'0'),'thank-you-card':([thanks_front,thanks_back],148,105,'0'),
        'round-sticker':([sticker],50,50,'50%'),'sew-on-label':([label_long],60,25,'0'),'folded-label':([label_fold],60,30,'0'),'wrapping-paper-a4':([wrap],210,297,'0')}
+
+# ================= A4 pages to print at home on sticker paper: 10 px = 1 mm, white margins that every printer can keep
+def yarn_text(s,xh,w,cx,y,c,track=.16): g,wd=yarn_word(s,xh,w,xh*track); return f'<path d="{svg(g,1,cx-wd/2,y)}" fill="{c}"/>'
+def lace(x0,y0,x1,y1,step=95,c=LILAC,dot=PINK):
+    """a panel with a crocheted scalloped edge and a small hole in every scallop"""
+    nx,ny=round((x1-x0)/step),round((y1-y0)/step); sx,sy=(x1-x0)/nx,(y1-y0)/ny
+    p=[(x0+(i+.5)*sx,y) for i in range(nx) for y in(y0,y1)]+[(x,y0+(j+.5)*sy) for j in range(ny) for x in(x0,x1)]
+    spot=lambda r,f:''.join(f'<circle cx="{n1(x)}" cy="{n1(y)}" r="{n1(r)}" fill="{f}"/>' for x,y in p)
+    return spot(step*.515,c)+f'<rect x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}" fill="{c}"/>'+spot(step*.17,dot)
+A4W,A4H,PX0,PY0,PX1,PY1=2100,2970,100,105,2000,2865
+def panel(rows_top,rows_low,d=95):
+    """lilac sheet with a lace edge and granny squares above and below"""
+    c=f'<clipPath id="in"><rect x="{PX0+48}" y="{PY0+48}" width="{PX1-PX0-96}" height="{PY1-PY0-96}"/></clipPath>'; body=defs()+c+lace(PX0,PY0,PX1,PY1)
+    return body+'<g clip-path="url(#in)">'+f'<g transform="translate(0 {PY0+48})">'+patch(A4W,A4H,d,(rows_top-1)*d,True,rows_top,x0=A4W/2)+'</g>'+patch(A4W,A4H,d,PY1-48-(rows_low-1)*d,False,rows_low,1,x0=A4W/2)+'</g>'
+def parcel():
+    """one big sticker"""
+    lw=1580; k=ratio('viinkar-logo')*lw; y=1400
+    return page_(A4W,A4H,WHITE,art(A4W,A4H,panel(6,6)+yarn_text('tradition in every thread',74,14,A4W/2,y+k/2+236,VIOLET))+at((A4W-lw)/2,y-k/2,logo('viinkar-logo',lw)))
+def parcel_address():
+    """the same with room to write the address"""
+    lw=980; k=ratio('viinkar-logo')*lw; x,w,y=250,1600,1060; o=f'<rect x="{x}" y="{y}" width="{w}" height="1230" rx="56" fill="{WHITE}"/>'
+    lines=lambda y0,n:''.join(f'<rect x="{x+90}" y="{y0+i*122}" width="{w-180}" height="5" rx="2" fill="{VIOLET}" opacity=".32"/>' for i in range(n))
+    o+=lines(y+262,4)+lines(y+908,2)+f'<rect x="{x}" y="{y+704}" width="{w}" height="8" fill="{LILAC}"/>'
+    head=lambda y0,a,b:T(x+90,y0,1200,f'{a} <span style="font-family:\'Baloo 2\';font-weight:500;font-size:52px">{b}</span>',84,VIOLET,lh=1.2,head=True)
+    return page_(A4W,A4H,WHITE,art(A4W,A4H,panel(3,3)+o+yarn_text('tradition in every thread',50,9.500,A4W/2,2440,VIOLET))+at((A4W-lw)/2,565,logo('viinkar-logo',lw))+head(y+58,'To','प्रति')+T(x+90,y+262+3*122-64,300,'Phone',46,VIOLET,500,1.2)+head(y+748,'From','प्रेषक'))
+def small(i):
+    """92 x 64 mm"""
+    w,h=920,640; ground,ink,pk,sq=((LILAC,VIOLET,PINK,False),(VIOLET,WHITE,ROSE,True),(BUTTER,VIOLET,PINK,False),(PINK,WHITE,BUTTER,'pink'))[i]; base=defs(sq)+patch(w,h,57.500,h-62,False,3,i,x0=w/2,night=sq)
+    if i<2: lw=700; k=ratio('viinkar-logo')*lw; top=at((w-lw)/2,250-k/2,logo('viinkar-logo',lw,ink,pk))
+    elif i==2: pic,k=fit(thanks(),720,ink,pk,label='धन्यवाद, thank you'); top=at((w-720)/2,250-k/2,pic)
+    else:
+        lw=290; k=ratio('viinkar-vi')*lw; top=at(78,246-k/2,logo('viinkar-vi',lw,ink,pk)); rows=[]
+        for j,s in enumerate(('tradition','in every','thread')): g,_=yarn_word(s,50,9.4,8); rows.append(f'<path d="{svg(g,1,436,170+j*108)}" fill="{WHITE}"/>')
+        base+=''.join(rows)
+    return page_(w,h,ground,art(w,h,base)+top)
+def piece_(p,k=1,radius='0'): return f'<div style="position:relative;width:{n1(p["w"]*k)}px;height:{n1(p["h"]*k)}px;overflow:hidden;border-radius:{radius};background:{p["bg"]}"><div style="position:absolute;left:0;top:0;width:{p["w"]}px;height:{p["h"]}px;transform:scale({k:.5f});transform-origin:0 0">{p["html"]}</div></div>'
+def sheet_small():
+    """eight stickers of 92 x 64 mm"""
+    return page_(A4W,A4H,WHITE,''.join(at(105+(n%2)*970,130+(n//2)*690,piece_(small(i),1,'44px')) for n,i in enumerate((0,1,2,3,1,0,3,2))))
+def sheet_round():
+    """twelve round stickers of 60 mm"""
+    return page_(A4W,A4H,WHITE,''.join(at(95+(n%3)*655,180+(n//3)*670,piece_(sticker(),1.2,'50%')) for n in range(12)))
+HOME={'1-big-package-sticker':parcel,'2-package-sticker-with-address':parcel_address,'3-round-stickers':sheet_round,'4-small-stickers':sheet_small}

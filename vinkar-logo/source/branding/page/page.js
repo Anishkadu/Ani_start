@@ -50,7 +50,7 @@ paint();
 const film=(f,name,use)=>`<article><video src="files/video/${f}.mp4" poster="t/video/${f}.webp" controls muted loop playsinline preload="none" aria-label="${name}"></video><div class="cap"><h3>${name}</h3><p>${use}</p>${save(`video/${f}.mp4`,'Save video')}</div></article>`;
 $('V').innerHTML=film('coming-soon-dadar-reel','Coming soon to Dadar','A reel of 11 seconds.')+film('viinkar-outro','Outro','Put it at the end of every reel.')+`<article class="cover">${pic('t/video/coming-soon-dadar-cover.webp','video/coming-soon-dadar-cover.png','Cover of the Dadar reel','','',9,16)}<div class="cap"><h3>Cover of the reel</h3><p>For your profile grid.</p>${save('video/coming-soon-dadar-cover.png')}</div></article><article class="how"><h3>How to post the reel</h3><ol><li>Save the video and the cover on your phone.</li><li>In Instagram, tap + and Reel, and pick the video.</li><li>Add a song.</li><li>Tap Edit cover and choose the cover picture.</li><li>Paste the caption.</li></ol><button data-copy="reel">Copy the caption</button></article>`;
 /* some phones refuse to play straight from the link: then the whole film is fetched first */
-document.querySelectorAll('video').forEach(v=>v.addEventListener('error',async()=>{if(v.src.startsWith('blob:'))return;try{v.src=URL.createObjectURL(await(await fetch(v.src)).blob());v.play()}catch{}}));
+document.querySelectorAll('video').forEach(v=>v.addEventListener('error',async()=>{if(v.src.startsWith('blob:'))return;tell('One moment, the video is loading.');try{v.src=URL.createObjectURL(await load(v.src));await v.play().catch(()=>{})}catch{tell('The video did not load. Check your internet and try again.')}}));
 
 fill('A',[['1-big-package-sticker','One big sticker','Fills the whole A4 page.'],['2-package-sticker-with-address','With space for the address','Fills the whole A4 page.'],['3-round-stickers','12 round stickers','60 mm each, to cut out.'],['4-small-stickers','8 small stickers','92 × 64 mm each, to cut out.']],
  ([n,name,use])=>`<article>${pic(`files/print-at-home/pictures/${n}.png`,`print-at-home/pictures/${n}.png`,name,`viinkar-${n.slice(2)}.png`,'',2.1,2.97)}<div class="cap"><h3>${name}</h3><p>${use}</p></div>${save(`print-at-home/${n}.pdf`,'Save PDF',`viinkar-${n.slice(2)}.pdf`)}</article>`);
@@ -91,6 +91,8 @@ const flash=(b,t)=>{b.dataset.was??=b.textContent;b.textContent=t;setTimeout(()=
 const box=$('big'), show=(file,name,as,g,hint)=>{const i=box.querySelector('img');i.src=file;i.alt=name;i.style.setProperty('--g',g||'none');box.querySelector('h3').textContent=hint||name;$('bigsave').dataset.save=file;$('bigsave').dataset.as=as||'';$('bigsave').hidden=!!hint;if(!box.open)box.showModal()};
 $('close').onclick=()=>box.close(); box.onclick=e=>{if(e.target===box)box.close()};
 
+/* a file that does not load gets two more tries, so one weak moment in the network does not stop everything */
+const load=async(file,tries=3)=>{for(;;)try{const r=await fetch(file);if(!r.ok)throw{code:'fetch'};return await r.blob()}catch(e){if(!--tries)throw e;await new Promise(r=>setTimeout(r,900))}};
 let busy=false;
 /* claude */
 const LOST='Files can’t be saved in this view. Open the page in your browser, signed in to Claude.';
@@ -105,8 +107,7 @@ async function keep(b){
  try{
   const d=await Promise.race([ready,new Promise(r=>setTimeout(r,12000,null))]);
   if(!d){b.textContent=was;cannot(file,as);return}
-  const r=await fetch(file); if(!r.ok) throw {code:'fetch'};
-  await d.save({filename:as,data:await r.blob()}); b.textContent=was; flash(b,'Saved');
+  await d.save({filename:as,data:await load(file)}); b.textContent=was; flash(b,'Saved');
  }catch(e){
   b.textContent=was;
   if(e.code==='declined') return;
@@ -129,7 +130,7 @@ async function keep(b){
  busy=true;
  try{
   let f=here.get(file+as);
-  if(!f){b.textContent='One moment…';const r=await fetch(file);if(!r.ok)throw new TypeError;const d=await r.blob();f=new File([d],as,{type:d.type});here.set(file+as,f);b.textContent=was}
+  if(!f){b.textContent='One moment…';const d=await load(file);f=new File([d],as,{type:d.type});here.set(file+as,f);b.textContent=was}
   if(navigator.canShare({files:[f]})) await navigator.share({files:[f]}); else give(file,as);
  }catch(e){
   b.textContent=was;
@@ -154,8 +155,8 @@ async function everything(b){
  try{
   const d=await Promise.race([ready,new Promise(r=>setTimeout(r,12000,null))]);
   if(!d){tell(LOST);return}
-  if(!zip){const list=await(await fetch('files.json')).json(),all=[]; let next=0,done=0;
-   await Promise.all(Array.from({length:6},async()=>{while(next<list.length){const i=next++,r=await fetch('files/'+list[i]); if(!r.ok) throw {code:'fetch'}; all[i]={name:'viinkar-branding/'+list[i],data:new Uint8Array(await r.arrayBuffer())}; b.textContent=`${++done} of ${list.length}`}}));
+  if(!zip){const list=JSON.parse(await(await load('files.json')).text()),all=[]; let next=0,done=0,stop;
+   await Promise.all(Array.from({length:6},async()=>{while(!stop&&next<list.length){const i=next++,f=await load('files/'+list[i]).catch(e=>{stop=1;throw e}); all[i]={name:'viinkar-branding/'+list[i],data:new Uint8Array(await f.arrayBuffer())}; if(!stop) b.textContent=`${++done} of ${list.length}`}}));
    zip=pack(all)}
   b.textContent='Ready'; await d.save({filename:'viinkar-branding.zip',data:zip}); tell('Saved. On your computer: right-click viinkar-branding.zip, choose Extract All and pick your folder.');
  }catch(e){

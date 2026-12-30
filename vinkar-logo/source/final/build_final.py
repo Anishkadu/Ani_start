@@ -4,6 +4,7 @@ In विinkar the tip of the hook is also the dot of the i.
 
 Run: python3 build_final.py, then node export_png.js ../../final   (SVG and PNG files in vinkar-logo/final)"""
 import os
+from shapely import minimum_bounding_circle, minimum_bounding_radius
 import letters as L
 from letters import *
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(os.path.dirname(os.path.dirname(HERE)),'final')
@@ -64,9 +65,12 @@ def marathi(tag=True):
     v=Vi(); x=v.end; g=[]
     for f,s in((nna_,112),(ka_,84),(ra_,74)): q,adv=f(); x+=s; g.append(move(q,x)); x+=adv
     return finish(v,g,hook(-70,x+20,t=T),x+86,tag,1040,dict(a=745,flat=980,h=136))
+def short():
+    """वि alone: the profile picture and every very small place"""
+    v=Vi(); return Logo(v,soften(union(*v.ink),5,4),sub(v.disc,v.lines),hook(-70,v.end+128,t=T+2))
 CX,CY,RING=396,436,672
 def monogram(w=26):
-    """वि alone; the yarn unwinds from the ball and runs once round the letter"""
+    """the badge: वि with the yarn unwinding from the ball and running once round the letter"""
     v=Vi(); q=lambda t:(CX+RING*math.cos(t),CY+RING*math.sin(t)); rim,p,d,c=v.leave(178,w); u,z=math.radians(-20),math.radians(234)
     path=rim+bridge(p,d,c,q(u),(-math.sin(u),math.cos(u)),1/RING,16)[1:]+trace(q,u,z,14)[1:]
     return Logo(v,soften(union(*v.ink),5,4),v.yarn(path,w),hook(-70,v.end+140,t=T+2))
@@ -81,12 +85,14 @@ def page(name,title,layers,k=.5,margin=40,bg=None,size=None,centre=None):
     open(os.path.join(OUT,name+'.svg'),'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{title}"><title>{title}</title>{back}{draw(layers,k,w/2-cx*k,h/2+cy*k)}</svg>\n')
 def main():
     os.makedirs(OUT,exist_ok=True); A,N,M,B='विinkar, handmade with love','विinkar','वि','विणकर, handmade with love'
-    a,n,m,b=vinkar(),vinkar(False),monogram(),marathi()
+    a,n,m,b,s,o=vinkar(),vinkar(False),monogram(),marathi(),short(),marathi(False)
     page('viinkar-logo-lilac',A,a.colour(),bg=LILAC,size=(1800,960)); page('viinkar-logo',A,a.colour()); page('viinkar-logo-no-tagline',N,n.colour())
     page('viinkar-logo-dark',A,a.colour(WHITE,ROSE),bg=NIGHT,size=(1800,960)); page('viinkar-logo-black',A,a.solid('#000')); page('viinkar-logo-white',A,a.solid(WHITE))
-    page('viinkar-profile-picture',M,m.colour(),k=1024*.84/(2*RING+26),bg=LILAC,size=(1024,1024),centre=(CX,CY+24))
+    g=union(*[p for p,_ in s.colour()]); c=minimum_bounding_circle(g).centroid; k=540*.82/minimum_bounding_radius(g)      # centred for the round crop
+    page('viinkar-profile-picture',M,s.colour(),k=k,bg=LILAC,size=(1080,1080),centre=(c.x,c.y))
+    page('viinkar-vi',M,s.colour()); page('viinkar-vi-black',M,s.solid('#000')); page('viinkar-vi-white',M,s.solid(WHITE))
     page('viinkar-monogram',M,m.colour()); page('viinkar-monogram-black',M,m.solid('#000')); page('viinkar-monogram-white',M,m.solid(WHITE))
     page('viinkar-marathi-lilac',B,b.colour(),bg=LILAC,size=(1800,1020),k=.56); page('viinkar-marathi',B,b.colour())
     page('viinkar-marathi-white-background',B,b.colour(),bg=WHITE,size=(1800,1020),k=.56); page('viinkar-logo-white-background',A,a.colour(),bg=WHITE,size=(1800,960))
-    page('viinkar-marathi-black',B,b.solid('#000')); page('viinkar-marathi-white',B,b.solid(WHITE))
+    page('viinkar-marathi-no-tagline','विणकर',o.colour()); page('viinkar-marathi-black',B,b.solid('#000')); page('viinkar-marathi-white',B,b.solid(WHITE))
 if __name__=='__main__': main()

@@ -1,0 +1,104 @@
+"""All the pieces of the विinkar branding as HTML: fixed size in pixels, live text in Rozha One and Baloo 2, drawings from art.py.
+Print pieces are drawn at 10 px = 1 mm; whatever reaches the edge runs 30 px (3 mm) past it."""
+from art import *
+HEAD_='Rozha One',"serif"; BODY_='Baloo 2',"sans-serif"
+def T(x,y,w,txt,size,c=VIOLET,weight=500,lh=1.3,align='left',head=False,extra=''):
+    """a block of text"""
+    f="'Rozha One',serif" if head else "'Baloo 2',sans-serif"; weight=400 if head else weight
+    return f'<div style="position:absolute;left:{n1(x)}px;top:{n1(y)}px;width:{n1(w)}px;font-family:{f};font-weight:{weight};font-size:{n1(size)}px;line-height:{lh};color:{c};text-align:{align};{extra}">{txt}</div>'
+def at(x,y,html,extra=''): return f'<div style="position:absolute;left:{n1(x)}px;top:{n1(y)}px;{extra}">{html}</div>'
+def art(w,h,body,extra=''): return f'<div style="position:absolute;left:0;top:0;{extra}">{picture(w,h,body)}</div>'
+def page_(w,h,bg,html): return dict(w=w,h=h,bg=bg,html=html)
+
+# ================= Instagram
+W,H=1080,1350                     # 4:5; the profile grid shows the middle 1012 px, so nothing important sits closer than 60 px to the sides
+def post_logo():
+    k=ratio('viinkar-logo')*880
+    return page_(W,H,LILAC,art(W,H,defs()+patch(W,H,108,160,True,4)+patch(W,H,108,1190,False,4,shift=1))+at(100,675-k/2-3,logo('viinkar-logo',880)))
+def post_meaning():
+    b=patch(W,H,90,1300,False,3,shift=1,night=True)
+    return page_(W,H,VIOLET,art(W,H,defs(True)+b)+at(86,112,logo('viinkar-marathi-no-tagline',780,WHITE,ROSE))
+        +T(90,560,900,'vin-kar &nbsp;·&nbsp; Marathi word',44,ROSE,600)
+        +T(86,610,920,'weaver',216,WHITE,lh=1,head=True)
+        +T(90,868,860,'Someone who turns thread<br>into something you can hold.<br>We just use a crochet hook.',52,LILAC,500,1.32))
+def post_look():
+    line=lambda d,x,y:f'<path d="{d}" fill="none" stroke="{VIOLET}" stroke-width="5" stroke-linecap="round"/><circle cx="{x}" cy="{y}" r="10" fill="{VIOLET}"/>'
+    return page_(W,H,BUTTER,T(90,84,900,'Look closer',132,VIOLET,lh=1,head=True)+at(170,326,logo('viinkar-vi',690))
+        +art(W,H,line('M842 536C884 482 890 420 862 366',842,536)+line('M520 902C530 1010 590 1066 668 1076',520,902))
+        +T(640,296,370,'a crochet hook',50,VIOLET,600,1.1,'center')+T(686,1048,330,'a ball of yarn',50,VIOLET,600,1.1)
+        +T(90,1168,900,'Together they spell वि,<br>the first letter of our name.',48,VIOLET,500,1.25))
+CARE=[('care','Wash it by hand','in cool water.'),('wring','Press the water out.','Don’t wring it.'),('flat','Dry it flat,','in the shade.'),('hang','Fold it away.','Hanging stretches it.')]
+def post_care():
+    o=T(90,88,900,'Make it last',138,VIOLET,lh=1,head=True)
+    for i,(ic,a,b) in enumerate(CARE): y=292+i*192; o+=at(90,y,icon(ic,140,w=11))+T(286,y-1,720,f'{a}<br>{b}',56,VIOLET,500,1.26)
+    return page_(W,H,LILAC,art(W,H,defs()+patch(W,H,90,1250,False,3))+o)
+def post_frame(photo=''):
+    """photo frame: the window in the middle is empty (transparent in the PNG)"""
+    x0,y0,x1,y1,r=66,66,1014,1086,24; nx=20; ny=round((y1-y0)/((x1-x0)/nx)); lace=''; hole=''
+    sx,sy=(x1-x0)/nx,(y1-y0)/ny; q=sx/2
+    dots=[(x0+(i+.5)*sx,y) for i in range(nx) for y in(y0,y1)]+[(x,y0+(j+.5)*sy) for j in range(ny) for x in(x0,x1)]
+    win=f'M{x0} {y0}H{x1}V{y1}H{x0}Z'; ring=f'<path d="M-9 -9H{W+9}V{H+9}H-9Z{win}" fill="{LILAC}" fill-rule="evenodd"/>'
+    lace=''.join(f'<circle cx="{n1(x)}" cy="{n1(y)}" r="{n1(q*1.03)}" fill="{WHITE}"/>' for x,y in dots)
+    hole=''.join(f'<circle cx="{n1(x)}" cy="{n1(y)}" r="{n1(q*.34)}" fill="{PINK}"/>' for x,y in dots)
+    lw=470; k=ratio('viinkar-logo')*lw
+    return page_(W,H,'transparent',photo+art(W,H,ring+lace+hole)+at(W/2-lw/2,1127,logo('viinkar-logo',lw)))
+def story():
+    w,h=1080,1920; k=ratio('viinkar-logo')*880
+    return page_(w,h,LILAC,art(w,h,defs()+patch(w,h,108,376,True,6)+patch(w,h,108,1544,False,6,shift=1))+at(100,960-k/2-3,logo('viinkar-logo',880)))
+COVERS=[('new','New',LILAC,VIOLET,PINK),('shop','Shop',PINK,WHITE,WHITE),('order','Orders',VIOLET,WHITE,BUTTER),('love','Love',BUTTER,PINK,PINK),('care','Care',LILAC,VIOLET,PINK),('make','Making',VIOLET,LILAC,PINK)]
+def cover(i):
+    ic,_,bg,c,c2=COVERS[i]; return page_(1080,1920,bg,at(540-240,960-240,icon(ic,480,c,c2,11)))
+def profile(): return page_(1080,1080,LILAC,at(0,0,re.sub(r'<title>.*?</title>|<rect[^>]*/>','',open(os.path.join(ROOT,'final','viinkar-profile-picture.svg')).read())))
+INSTAGRAM=dict([('profile-picture',profile),('post-1-logo',post_logo),('post-2-meaning',post_meaning),('post-3-look-closer',post_look),('post-4-care',post_care),('photo-frame',post_frame),('story',story)]+[(f'highlights/{COVERS[i][1].lower()}',functools.partial(cover,i)) for i in range(6)])
+
+# ================= Print, 10 px = 1 mm. b(w,h) = a drawing that also covers the 3 mm around the piece
+def full(w,h,body): return f'<div style="position:absolute;left:-30px;top:-30px;width:{w+60}px;height:{h+60}px;overflow:hidden">{picture(w+60,h+60,f"""<g transform="translate(30 30)">{body}</g>""")}</div>'
+def edge(w,h,d,y0,rows,shift=0,night=False): return defs(night)+f'<g transform="translate(-120 0)">{patch(w+240,h,d,y0,False,rows,shift,x0=w/2+120,night=night)}</g>'
+def rule(x,y,w,c=VIOLET,o=.45): return f'<div style="position:absolute;left:{n1(x)}px;top:{n1(y)}px;width:{n1(w)}px;height:3px;border-radius:2px;background:{c};opacity:{o}"></div>'
+def eyelet(x,y,hole=WHITE,c=PINK): return f'<circle cx="{x}" cy="{y}" r="33" fill="none" stroke="{c}" stroke-width="11"/><circle cx="{x}" cy="{y}" r="27.500" fill="{hole}"/>'
+
+def tag_front(hole=WHITE):
+    w,h=500,900; k=ratio('viinkar-logo')*414
+    return page_(w,h,LILAC,full(w,h,edge(w,h,50,826,4)+eyelet(250,72,hole))+at(43,372-k/2+18,logo('viinkar-logo',414)))
+def tag_back(hole=WHITE):
+    w,h=500,900; o=''
+    for i,t in enumerate(('Made by','Size','Price ₹')): y=236+i*84; o+=T(50,y,170,t,32,VIOLET,600,1)+rule(196,y+34,254)
+    for i,(ic,a,b_) in enumerate((('care','Hand wash,','cool water'),('wring','Don’t','wring'),('flat','Dry flat,','in shade'))): x=41+i*142; o+=at(x+29,532,icon(ic,76,w=13))+T(x,626,134,f'{a}<br>{b_}',25,VIOLET,500,1.16,'center',extra='white-space:nowrap;')
+    lw=250
+    return page_(w,h,WHITE,full(w,h,f'<rect x="-30" y="736" width="560" height="200" fill="{LILAC}"/>'+eyelet(250,72,hole))+T(50,146,400,'Handmade, just for you',36,VIOLET,lh=1.2,head=True,align='center')+o+at(125,772,logo('viinkar-logo',lw)))
+def card_front():
+    w,h=890,510; k=ratio('viinkar-logo')*600
+    return page_(w,h,LILAC,full(w,h,edge(w,h,44.5,482,3))+at(145,205-k/2,logo('viinkar-logo',600)))
+def card_back(name='[your name]',phone='[WhatsApp number]',insta='[Instagram name]'):
+    w,h=890,510
+    return page_(w,h,VIOLET,full(w,h,edge(w,h,44.5,482,3,2,True))+at(66,74,logo('viinkar-vi',236,WHITE,ROSE))
+        +T(372,92,470,name,58,WHITE,lh=1.1,head=True)+T(374,178,470,phone,35,LILAC,500,1.45)+T(374,229,470,insta,35,LILAC,500,1.45)+T(374,302,470,'handmade with love',30,ROSE,600,1.3))
+def thanks_front():
+    w,h=1480,1050; pic,H=fit(thanks(),1240,label='धन्यवाद, thank you')
+    return page_(w,h,LILAC,full(w,h,edge(w,h,74,1002,4))+at(120,462-H/2,pic))
+def thanks_back():
+    w,h=1480,1050; o=''.join(rule(110,y,1260,VIOLET,.3) for y in(420,520,620)); lw=400
+    return page_(w,h,WHITE,T(110,104,1260,'Made for you by hand,<br>one stitch at a time.',84,VIOLET,lh=1.12,head=True)+o+T(110,706,300,'With love,',46,VIOLET,600,1)+rule(318,752,420)
+        +''.join(at(110+i*92,850,icon(ic,66,w=13)) for i,ic in enumerate(('care','wring','flat')))
+        +T(400,842,460,'Wash by hand in cool water.<br>Don’t wring. Dry flat in the shade.',31,VIOLET,500,1.28)+at(1370-lw,790,logo('viinkar-logo',lw)))
+def sticker():
+    """50 mm round"""
+    c=250; words=''.join(f'<path d="{svg(around("handmade with love",197,25,5.4,a,spread=136),1,c,c)}" fill="{WHITE}"/>' for a in(90,270))
+    beads=lambda R,n,r,f:''.join(f'<circle cx="{n1(c+R*math.cos(2*math.pi*i/n))}" cy="{n1(c+R*math.sin(2*math.pi*i/n))}" r="{r}" fill="{f}"/>' for i in range(n))
+    hearts=''.join(icon('love',34,BUTTER,BUTTER,24,at=(c+s*210-17,c-17)) for s in(-1,1))
+    body=f'<rect x="-30" y="-30" width="560" height="560" fill="{VIOLET}"/>{words}{hearts}'+beads(166,36,14.9,WHITE)+f'<circle cx="{c}" cy="{c}" r="166" fill="{WHITE}"/>'+beads(165,36,4.6,PINK)+f'<circle cx="{c}" cy="{c}" r="146" fill="{LILAC}"/>'
+    lw=196; k=ratio('viinkar-vi')*lw
+    return page_(500,500,VIOLET,full(500,500,body)+at(c-lw/2+4,c-k/2+2,logo('viinkar-vi',lw)))
+def label_long():
+    """60 x 25 mm, sewn flat"""
+    k=ratio('viinkar-logo')*490; return page_(600,250,LILAC,at(55,125-k/2,logo('viinkar-logo',490)))
+def label_fold():
+    """30 x 60 mm, folded across the middle and sewn in with both ends: the back half stands on its head so that it reads the right way round"""
+    k=ratio('viinkar-vi')*196; g,wd=yarn_word('handmade',26,5,3.6); g2,w2=yarn_word('with love',26,5,3.6)
+    txt=picture(300,300,f'<path d="{svg(g,1,150-wd/2,146)}" fill="{WHITE}"/><path d="{svg(g2,1,150-w2/2,196)}" fill="{WHITE}"/>')
+    return page_(300,600,VIOLET,full(300,600,f'<rect x="-30" y="-30" width="360" height="330" fill="{LILAC}"/>')+at(52+4,158-k/2,logo('viinkar-vi',196))+at(0,300,txt,'transform:rotate(180deg);'))
+def wrap(w=2100,h=2970,d=150): return page_(w,h,LILAC,full(w,h,defs()+f'<g transform="translate(-300 -300)">{patch(w+600,h+600,d,x0=w/2+300)}</g>'))
+def tile(): return page_(1080,1080,LILAC,art(1080,1080,defs()+patch(1080,1080,135)))
+# name: (pages, width mm, height mm, corner radius of the preview)
+PRINT={'hang-tag':([tag_front,tag_back],50,90,'36px'),'business-card':([card_front,card_back],89,51,'0'),'thank-you-card':([thanks_front,thanks_back],148,105,'0'),
+       'round-sticker':([sticker],50,50,'50%'),'sew-on-label':([label_long],60,25,'0'),'fold-over-label':([label_fold],30,60,'0'),'wrapping-paper-a4':([wrap],210,297,'0')}

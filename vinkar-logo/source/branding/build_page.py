@@ -12,7 +12,7 @@ def small(job):
     if i.width>width: i=i.resize((width,round(i.height*width/i.width)),Image.LANCZOS)
     os.makedirs(os.path.dirname(dst),exist_ok=True); i.save(dst,**(dict(quality=88,method=6) if '/video/' in dst else dict(lossless=True,quality=70,method=4)))
 def edge(name,night,d=50,rows=3):
-    w,h=8*d,(rows+.5)*d; body=defs(night)+patch(w,h,d,h-d/2+1,False,rows,x0=d,night=night)
+    w,h=8*d,rows*d; body=defs(night)+patch(w,h,d,d,False,rows,x0=d,night=night)          # the points face up, the last row is cut through its middle
     open(os.path.join(OUT,name),'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{body}</svg>')
 def main():
     os.makedirs(OUT,exist_ok=True); tmp=tempfile.mkdtemp(); jobs=[]

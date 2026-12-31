@@ -40,7 +40,7 @@ def main():
     for d,w in(('instagram/**',540),('print/pictures',700),('logos',1200)):
         for f in glob.glob(f'{B}/{d}/*.png',recursive=True):
             r=os.path.relpath(f,B)[:-4]
-            if 'wrapping' not in r and 'highlights' not in r: jobs.append((f,f'{OUT}/t/{r}.webp',w,None))
+            if not re.search('wrapping|highlights|reel-size',r): jobs.append((f,f'{OUT}/t/{r}.webp',w,None))
     edge('edge.svg',False); edge('edge-violet.svg',True)
     for n,t in(('coming-soon-dadar-reel','2.6'),('viinkar-outro','4.4')): f=os.path.join(tmp,n+'.png'); subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',t,'-i',f'{B}/video/{n}.mp4','-frames:v','1',f],check=True); jobs.append((f,f'{OUT}/t/video/{n}.webp',720,None))
     jobs.append((B+'/video/coming-soon-dadar-cover.png',OUT+'/t/video/coming-soon-dadar-cover.webp',720,None))

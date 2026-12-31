@@ -25,7 +25,7 @@ const LOGOS=[
 fill('L',LOGOS,([n,,name,use,w,h],i)=>`<article class="${i<2?'l':'s'}" data-logo="${n}">${pic('',`logos/viinkar-${n}-on-lilac.png`,name,'','',w,h)}<div class="cap"><h3>${name}</h3><p>${use}</p><div class="dots" role="group" aria-label="Colour behind it">${GROUNDS.map(([,colour,bg,ink],k)=>`<button data-dot="${k}" style="--g:${bg};--i:${ink}" aria-label="${colour}" title="${colour}"></button>`).join('')}</div><div class="row">${save('')}${save('','SVG','',1)}${save('','No background','',1)}</div></div></article>`);
 [...$('L').children].forEach((card,i)=>dress(card,LOGOS[i][1]));
 
-const item=(path,name,as,w,h,own)=>`<article>${pic(own?`files/${path}.png`:`t/${path}.webp`,`${path}.png`,name,as,'',w,h)}<p class="cap">${name}</p>${save(`${path}.png`,'Save',as)}</article>`;
+const item=(path,name,as,w,h,own,more='')=>`<article>${pic(own?`files/${path}.png`:`t/${path}.webp`,`${path}.png`,name,as,'',w,h)}<p class="cap">${name}</p>${save(`${path}.png`,'Save',as)}${more}</article>`;
 fill('O',[['profile-picture','Profile picture',1,1],['story','Story',9,16]],([n,name,w,h])=>item('instagram/'+n,name,`viinkar-${n}.png`,w,h));
 /* texts.js: TEXTS and POSTS, each in Marathi (mr) and English (en). Marathi is shown first; the switch draws everything with words again.
    Every text that can be copied gets a number */
@@ -42,7 +42,8 @@ const paint=()=>{
   return `<li class="it"><div class="shot${film?' tall':''}">${pic(`t/${p.replace('.png','.webp')}`,p,name,cover?`viinkar-${i+1}-reel-cover.png`:as,'',4,5)}</div><div><span class="when">${when}</span><h3>${i+1}. ${name}</h3>${words(t)}<div class="row">${save(own,film?'Save video':'Save picture',as)}${film?save(cover,'Save cover',`viinkar-${i+1}-reel-cover.png`,1):''}${copier(t[lang],'Copy caption',1)}</div></div></li>`});
  fill('S',TEXTS.filter(t=>!t.profile&&!t.contact),t=>`<article class="it"><h3>${t.name}</h3>${words(t)}${copier(t[lang])}</article>`);
  fill('I',[['post-1-logo','Hello'],['post-2-meaning','What it means'],['post-3-look-closer','Look closer'],['post-4-care','Care'],['announcements/new','New'],['announcements/coming-soon','Coming soon'],['announcements/coming-soon-dadar','Soon in Dadar'],['announcements/offer','Offer'],['announcements/thank-you','Thank you'],['announcements/happy-new-year','New Year'],['announcements/happy-diwali','Diwali'],['photo-frame','Photo frame']],
-  ([n,name])=>{const post=/^post/.test(n); return item(`instagram/${en&&post?'in-english/':''}${n}`,name,`viinkar-${n.replace('announcements/','post-')}${post?tail:''}.png`,4,5)});
+  ([n,name])=>{const post=/^post/.test(n),[,word]=n.split('announcements/'); return item(`instagram/${en&&post?'in-english/':''}${n}`,name,`viinkar-${n.replace('announcements/','post-')}${post?tail:''}.png`,4,5,0,
+   word?save(word==='coming-soon-dadar'?'video/coming-soon-dadar-cover.png':`instagram/reel-size/${word}.png`,'Reel size',`viinkar-reel-size-${word}.png`,1):'')});
  fill('H',[['New','नवीन'],['Shop','दुकान'],['Orders','ऑर्डर'],['Love','प्रेम'],['Care','निगा'],['Making','विणकाम']],([n,mr])=>item('instagram/highlights/'+n.toLowerCase(),en?n:mr,`viinkar-cover-${n.toLowerCase()}.png`,1,1,1));
 };
 paint();

@@ -57,17 +57,18 @@ def post_frame(photo=''):
 def story():
     w,h=1080,1920; k=ratio('viinkar-logo')*880
     return page_(w,h,LILAC,art(w,h,defs()+patch(w,h,108,376,True,6)+patch(w,h,108,1544,False,6,shift=1))+at(100,960-k/2-3,logo('viinkar-logo',880)))
-def post_word(i):
-    """announcement: a Marathi word on the hook, its yarn writes the English one"""
-    t,e,_,bg,ink,pk,g=WORDS[i]; pic,H_=fit(lockup(i),880,ink,pk,label=f'{t}, {e}')
-    return page_(W,H,bg,art(W,H,defs(g)+patch(W,H,108,1082,False,5,shift=i,night=g))+at(100,490-H_/2,pic))
+def post_word(i,reel=False):
+    """announcement: a Marathi word on the hook, its yarn writes the English one. reel=True: as tall as a reel or a story. There Instagram lays its own
+    words and buttons over the lowest part, and the profile grid shows only 240 to 1680, so the word keeps to the middle and the squares are the ground below it"""
+    t,e,_,bg,ink,pk,g=WORDS[i]; pic,H_=fit(lockup(i),880,ink,pk,label=f'{t}, {e}'); h,y,row=(1920,850,1536) if reel else (H,490,1082)
+    return page_(W,h,bg,art(W,h,defs(g)+patch(W,h,108,row,False,5,shift=i,night=g))+at(100,y-H_/2,pic))
 COVERS_MR=['नवीन','दुकान','ऑर्डर','प्रेम','निगा','विणकाम']          # the names to type under the covers in Instagram
 COVERS=[('new','New',LILAC,VIOLET,PINK),('shop','Shop',PINK,WHITE,WHITE),('order','Orders',VIOLET,WHITE,BUTTER),('love','Love',BUTTER,PINK,PINK),('care','Care',LILAC,VIOLET,PINK),('make','Making',VIOLET,LILAC,PINK)]
 def cover(i):
     ic,_,bg,c,c2=COVERS[i]; return page_(1080,1920,bg,icon_at(ic,480,540,960,c,c2,11))
 def profile(): return page_(1080,1080,LILAC,at(0,0,re.sub(r'<title>.*?</title>|<rect[^>]*/>','',open(os.path.join(ROOT,'final','viinkar-profile-picture.svg')).read())))
 POSTS_=[('post-1-logo',post_logo),('post-2-meaning',post_meaning),('post-3-look-closer',post_look),('post-4-care',post_care)]
-INSTAGRAM=dict([('profile-picture',profile),*POSTS_,*[('in-english/'+n,functools.partial(f,True)) for n,f in POSTS_],('photo-frame',post_frame),('story',story)]+[('announcements/'+w[1].replace(' ','-'),functools.partial(post_word,i)) for i,w in enumerate(WORDS)]+[(f'highlights/{COVERS[i][1].lower()}',functools.partial(cover,i)) for i in range(6)])
+INSTAGRAM=dict([('profile-picture',profile),*POSTS_,*[('in-english/'+n,functools.partial(f,True)) for n,f in POSTS_],('photo-frame',post_frame),('story',story)]+[(d+w[1].replace(' ','-'),functools.partial(post_word,i,reel)) for d,reel in(('announcements/',False),('reel-size/',True)) for i,w in enumerate(WORDS)]+[(f'highlights/{COVERS[i][1].lower()}',functools.partial(cover,i)) for i in range(6)])
 
 # ================= Print, 10 px = 1 mm. b(w,h) = a drawing that also covers the 3 mm around the piece
 def full(w,h,body): return f'<div style="position:absolute;left:-30px;top:-30px;width:{w+60}px;height:{h+60}px;overflow:hidden">{picture(w+60,h+60,f"""<g transform="translate(30 30)">{body}</g>""")}</div>'

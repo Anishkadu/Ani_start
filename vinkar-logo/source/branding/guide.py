@@ -105,7 +105,7 @@ def g_dont():
         x=M+(i%2)*455; y=222+(i//2)*392; o+=box_(x,y,w,h,bg,s)+at(x+4,y+h+18,picture(44,44,f'<path d="M8 8L36 36M36 8L8 36" stroke="{PINK}" stroke-width="8" stroke-linecap="round" fill="none"/>'))+T(x+60,y+h+16,380,n,33,VIOLET,600,1.4)
     return page_(GW,GH,LILAC,o)
 FILES=[('logos',(('With the colour behind it','viinkar-logo-on-lilac.png, on-violet, on-pink …'),('In Marathi','viinkar-marathi-on-butter.png, on-lilac …'),('For a rubber stamp','viinkar-monogram-black-on-white.png'),('To lay over a photo','the no-background folder'),('The printer asks for “vector”','the svg folder'))),
-       ('instagram',(('Profile picture, posts, frame, story, covers',''),('The posts in English','the in-english folder'),('New, Coming soon, Offer and more','the announcements folder'))),('video',(('Dadar reel, its cover, and the outro for every reel',''),)),
+       ('instagram',(('Profile picture, posts, frame, story, covers',''),('The posts in English','the in-english folder'),('New, Coming soon, Offer and more','the announcements folder, tall ones in reel-size'))),('video',(('Dadar reel, its cover, and the outro for every reel',''),)),
        ('print',(('PDFs for the printer, to send as they are',''),)),('print-at-home',(('A4 stickers for parcels, for your own printer',''),)),
        ('pattern',(('Wrapping paper and fabric','granny-pattern.png'),)),('words, icons',(('On lilac, on violet, or without a background',''),)),('fonts',(('To install, or to upload in your design app',''),)),('viinkar-texts',(('Bio, captions and messages to copy',''),))]
 def g_files():
